@@ -1,3 +1,6 @@
+import {shortAlTool} from './metal-speed.mjs'
+import {sheetSpeed} from './sheet-speed.mjs'
+import {hardSpeed} from './hard-speed.mjs'
 import {baseline,slotCap} from './baseline.mjs'
 import {validateChoice,review} from './audit.mjs'
 import {special,jobList,taskProfile,vSize} from './jobs.mjs'
@@ -76,7 +79,7 @@ function table(s,d,z,side){
  const cnc=machine==='rigid'
  if(k==='u'||metal&&k==='straight')return {error:'Для этой геометрии нужны данные изготовителя. Выберите «Свой режим».'}
  if(['vf','v','ball','face','radius'].includes(k))return taskProfile(s)
- if(g==='steel'||(cnc&&m==='alu'&&k==='alu'&&z===2)){
+ if(g==='steel'||(cnc&&m==='alu'&&k==='alu'&&z===2&&shortAlTool(s,d))){
   if(!cnc)return {error:'Для стали нужен станок с допуском к такой обработке. Справочные режимы есть для жёсткого центра с СОЖ.'}
   const ref=(k==='steel'||k==='alu')&&rigid(m,d,z,side)
   if(!ref)return {error:g==='steel'?'Нет режима для этого сочетания. В справочнике для паза есть Z2, для бокового реза Z2 и Z4. Если фреза другая, выберите «Свой режим».':'Для этого диаметра нет режима данной серии. Выберите «Свой режим» и внесите данные вашей фрезы.'}
@@ -178,7 +181,11 @@ function auto(s,d,z,side){
   if(!p.ae&&!side)p.ae=d
   return p
  }
- return baseline(s,d,z,side)
+ const p=baseline(s,d,z,side)
+ if(p.error)return p
+ if(s.group==='plastic'||s.group==='wood')return sheetSpeed(s,d,z,side,p)
+ if(s.group==='carbon'||s.group==='steel')return hardSpeed(s,d,z,side,p)
+ return p
 }
 
 const caution='Перепроверьте минимальные обороты, предел подачи и допуск инструмента.'
@@ -254,15 +261,24 @@ function candidate(s,maxRpm){
  if(profile.catalogZ&&step&&step>profile.catalogZ)return error('Шаг выше глубины в этой строке каталога ('+fmt(profile.catalogZ,6)+' мм). Для другой глубины нужен отдельный режим.',profile)
  if(profile.verifiedStep&&!feedMax)notes.push('Сравните подачу с максимальной скоростью осей станка.')
  if(profile.ap&&step&&step>profile.ap)return error(`Указанный шаг больше ${fmt(profile.ap)} мм для этого профиля. Уменьшите его на шаге 4.`,profile)
+ const ceiling=step||profile.ap
+ if(!ceiling)issues.push('Проверьте предел глубины одного прохода.')
+ const passes=depth&&ceiling?Math.max(1,Math.ceil((depth/ceiling)*(1-Number.EPSILON))):null
+ if(passes!==null&&!(passes>=1&&passes<=100000))return error('Проверьте общую глубину и шаг по Z.')
+ const dz=passes?depth/passes:ceiling
+ // Use the actual pass for profile-feed adjustments before limiting by axis speed.
+ if(profile.speedRef==='rl45'&&side&&dz>.5*d){
+  profile={...profile,fz:profile.fz*.75,speedNote:profile.speedNote+' Глубже ½D подача снижена на 25 %.'}
+ }
  const target=profile.n||profile.vc*1000/Math.PI/d
  const perRev=profile.f?profile.f/target:profile.fz*z
- const limit=Math.min(maxRpm,toolMax||Infinity,feedMax?feedMax/perRev:Infinity)
- const n=Math.min(Math.round(target),Math.floor(limit+Number.EPSILON*limit*2)),limited=n<Math.round(target)
+ const feedRpm=feedMax?Math.floor((feedMax/perRev)*(1+2*Number.EPSILON)):Infinity
+ const n=Math.min(Math.round(target),maxRpm,toolMax||Infinity,feedRpm),limited=n<Math.round(target)
  if(n<1||n<min||!Number.isSafeInteger(n)||!Number.isSafeInteger(Math.round(target))||!Number.isFinite(perRev)||perRev<1e-9||!(perRev>0&&perRev<1e5))return error('Обороты недостижимы с указанными пределами. Проверьте минимум шпинделя и допустимую подачу. Увеличивать обороты автоматически нельзя.',profile)
  const actual=n*Math.PI*(v?groove.width:d)/1000,vf=perRev*n
  const limiting=limited?[
-  maxRpm===n?'шпиндель':null,toolMax&&Math.floor(toolMax)===n?'оснастка':null,
-  feedMax&&Math.floor(feedMax/perRev+1e-9)===n?'подача осей':null
+  maxRpm===n?'шпиндель':null,toolMax===n?'оснастка':null,
+  feedRpm===n?'подача осей':null
  ].filter(Boolean).join(', '):''
  if(vf<.01||vf>1e7||!Number.isFinite(vf))return error('Проверьте подачу и единицы измерения.')
  if(profile.type==='rigid'&&d<=.3&&s.group==='steel')notes.push('Микрофреза. Взята отдельная строка для этого диаметра. Проверьте биение и достижимые обороты.')
@@ -288,12 +304,8 @@ function candidate(s,maxRpm){
  if(!manual&&['alu','o','down'].includes(s.kind)&&profile.source.startsWith('O-фреза')&&limited)notes.unshift('Исходные значения даны при 18 000 об/мин. Снижение оборотов с сохранением подачи на зуб требует сверки с допуском по скорости резания.')
  if(s.kind==='down'&&board)notes.unshift('Прижим спиралью не заменяет крепление. Стружке нужен выход снизу.')
  if(board&&s.edge!=='none'&&s.kind!==toolsFor(s)[0])notes.push('Для выбранной стороны есть другая предпочтительная геометрия. Проверьте кромку на обрезке.')
- let ceiling=step||profile.ap
- if(!ceiling)issues.push('Проверьте предел глубины одного прохода.')
+
  if(!manual&&fiber(s)&&limited&&s.catalog)issues.push('Для выбранной карты обороты ниже табличных. Нужен другой диапазон шпинделя или режим.')
- const passes=depth&&ceiling?Math.max(1,Math.ceil((depth/ceiling)*(1-Number.EPSILON))):null
- if(passes!==null&&!(passes>=1&&passes<=100000))return error('Проверьте общую глубину и шаг по Z.')
- const dz=passes?depth/passes:ceiling
  if(dz&&length&&dz>length||reach&&dz>=reach)return error('Шаг больше рабочей длины или вылета. Уменьшите шаг по Z.')
  if(['compression','tct'].includes(s.kind)){
   const cross=s.path!=='blind'

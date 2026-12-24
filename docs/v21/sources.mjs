@@ -1,5 +1,6 @@
 // Bibliography for repository checks. No external links in the calculator.
 export const sources={
+ "speeds":["Расчёт оборотов по группам","Условия выбора и ссылки на первоисточники","https://github.com/freza-cut/freza-cut.github.io/blob/main/tests/speeds.md"],
  "baseline": [
   "Расчётные ориентиры",
   "Источники и допущения по каждому семейству вместо универсальной карты",

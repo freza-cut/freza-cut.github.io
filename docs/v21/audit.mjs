@@ -24,7 +24,7 @@ export function evidence(s,c){
   // This identifies the reference family. The estimate and its limits are
   // documented separately from actual manufacturer cards.
   const byBasis={steel:'ns',wood:'esa',contour:'esa',pe:'esa',burr:'bare',fiber:'kor',router:'step'}
-  return {id:byBasis[p.basis]||'baseline',estimate:true,basis:p.basis}
+  return {id:p.speedRef?'speeds':byBasis[p.basis]||'baseline',estimate:true,basis:p.basis,speedRef:p.speedRef}
  }
  if(p.type==='rigid')return {id:'ns',label:name,coat:s.group==='steel'?'mg':'bare'}
  if(p.series)return {id:s.kind==='compression'?'comp':Number.isInteger(c.d)||c.d===1.5?'metric':'inch',label:name,coat:'naco'}

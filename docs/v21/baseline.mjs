@@ -1,3 +1,4 @@
+import {metalSpeed} from './metal-speed.mjs'
 // Family estimates, NOT manufacturer rows. See tests/baselines.md for references,
 // assumptions and scope. All lengths in mm, feeds in mm/min, vc in m/min.
 // The caller enforces the machine, spindle, holder and feed limits together.
@@ -29,9 +30,6 @@ const portal={
  mdf:[450,50,70,100,150,200,300,400,500,600],
  pliable:[600,25,30,35,45,65,90,100,200,300],
  solid:[550,15,20,25,50,60,80,89,100,150],
- wrought:[500,10,20,25,50,50,50,64,80,100],
- cast:[200,10,10,10,15,15,25,30,38,50],
- other:[365,15,20,25,25,30,50,56,65,80]
 }
 // Clamp at last tabulated chip load. Scale down below smallest reference,
 // never use a larger tool's chip load unchanged on a micro cutter.
@@ -58,8 +56,9 @@ function byGroup(s,d,z,side){
    notice:'Твёрдый сплав по стали до закалки. Проверьте жёсткость и подачу СОЖ.'}
  }
  if(g==='carbon')return laminate(s,d,z,side)
- const group=g==='nonferrous'?(m==='cast'?'cast':['alu','wrought','d16'].includes(m)?'wrought':'other'):
-  g==='plastic'?(['pc','pe','pp','pa'].includes(m)?'pliable':'solid'):
+ if(g==='nonferrous')return {basis:side?'contour':'router',ae:side?.2*d:d,
+  notice:'Твёрдый сплав. Проверьте отвод стружки и отсутствие налипания.'}
+ const group=g==='plastic'?(['pc','pe','pp','pa'].includes(m)?'pliable':'solid'):
   m==='mdf'||m==='soft'?m:'hard'
  const [vc,...microns]=portal[group]
  const fz=interpolate(d,diam,microns)/1000
@@ -90,10 +89,7 @@ function byGroup(s,d,z,side){
    basis:poly?'pc':'polymer',notice:poly?'Для поликарбоната и O-канавки вверх. Стружка должна свободно выходить.':
     'Снимайте стружку без повторного резания. При оплавлении проверьте обдув и остроту.'}
  }
- const contour=side&&m!=='cast'&&m!=='bronze'
- const feed=contour?Math.min(fz,Math.min(d,12)*(z>=3?.0065:.009)):fz
- return {vc:contour?150:vc,fz:feed,basis:contour?'contour':'router',
-  ae:side?.2*d:d,notice:'Твёрдый сплав. Проверьте отвод стружки и отсутствие налипания.'}
+
 }
 function laminate(s,d,z,side){
  const burr=s.kind==='burr', board=s.mat==='fr4', fabric=s.mat==='phenolic'
@@ -168,7 +164,7 @@ export function baseline(s,d,z,side){
   result.ae=.05*d
   result.notice='Чистовая обработка. Проверьте высоту гребешка в CAM.'
  }
- if(k==='rough'){
+ if(k==='rough'&&g!=='nonferrous'){
   if(result.vc)result.vc*=.75
   else result.n*=.75
  }
@@ -178,5 +174,5 @@ export function baseline(s,d,z,side){
   row.basis==='pe'?[.4,3.175]:[1,12.7]
  result.outside=d<lo||d>hi||k==='v'&&result.n<3000
  if(k==='down'&&['plastic','nonferrous'].includes(g))result.notice+=' Нужен выход стружки вниз.'
- return result
+ return g==='nonferrous'?metalSpeed(s,d,z,side,result):result
 }

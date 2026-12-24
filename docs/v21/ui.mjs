@@ -115,6 +115,7 @@ export function initMill(update,draw){
   const subs=[label(s)+' · '+ops[s.task||s.cut],machines[s.machine]+' · '+coolants[s.cool],toolTitle(s)+' · Ø'+s.d+(s.kind==='burr'?'':' · Z'+s.z),s.depth?(s.depth+' мм · '+(s.step?'свой шаг':'авто')):(s.step?'Свой шаг '+s.step+' мм':'Автоматический шаг')]
   form.innerHTML=topicNames.map((t,i)=>`<section class="stepBox ${i===page?'current':''}"><button class="stepTitle" aria-expanded="${i===page}" data-page="${i}"><span class="number">${i+1}</span><span>${t}${i===page?'':`<small>${esc(subs[i])}</small>`}</span><svg><use href="#down"/></svg></button>${i===page?`<div class="stack">${section()}<div class="nextRow">${i?`<button data-page="${i-1}">Назад</button>`:''}<button class="next" data-page="${i+1}">${i===3?'К расчёту':'Далее · '+topicNames[i+1]} →</button></div></div>`:''}</section>`).join('')
   mountLimit(false)
+  if(scroll&&page!==1&&$('maxRpm').getAttribute('aria-invalid')!=='true')limit.open=false
   if(scroll)form.querySelector('.current').scrollIntoView({block:'start'})
  }
  function change(key,value){
@@ -200,9 +201,9 @@ export function initMill(update,draw){
   if(c.issues.length)return c.issues.map(warn).join('')
   const {d,n,z,fz,perRev,target,actual,vf,passes,dz,ae,depth,profile:p}=c
   return `<div class="calcMode"><b>${p.source}</b><span>${p.notice}</span></div>`+
-   block('Исходные обороты',unit(fmt(target,1),'об/мин'),p.vc?'n = '+fraction('1000 × V<sub>c</sub>','π × D'):p.f?'n по данным инструмента':'n по группе материала',p.vc?fraction('1000 × '+fmt(p.vc),'π × '+fmt(d)):p.f?'Пара из одной строки · '+fmt(p.n)+' об/мин и '+fmt(p.f)+' мм/мин':'Ориентир по группе · '+fmt(p.n,0)+' об/мин')+
+   block('Исходные обороты',unit(fmt(target,1),'об/мин'),p.vc?'n = '+fraction('1000 × V<sub>c</sub>','π × D'):p.f?'n по данным инструмента':'n по карте или группе',p.vc?fraction('1000 × '+fmt(p.vc),'π × '+fmt(d)):p.f?'Пара из одной строки · '+fmt(p.n)+' об/мин и '+fmt(p.f)+' мм/мин':p.speedNote||'Ориентир по группе · '+fmt(p.n,0)+' об/мин')+
    (c.groove?block('Ширина V-канавки',unit(fmt(ae,5),'мм'),'b = t + 2 × h × tg(α / 2)',`${fmt(c.groove.tip)} + 2 × ${fmt(depth)} × tg(${fmt(c.groove.a)}° / 2) ≈ ${fmt(ae,5)} мм`):'')+
-   block('С учётом ограничений',unit(fmt(n),'об/мин'),'V<sub>c</sub> = '+fraction(c.groove?'π × b × n':'π × D × n','1000'),`π × ${fmt(c.groove?ae:d)}  × ${fmt(n)} / 1000 ≈ ${fmt(actual,2)} м/мин`)+
+   block(c.limited?'С учётом ограничений':'Рабочие обороты',unit(fmt(n),'об/мин'),'V<sub>c</sub> = '+fraction(c.groove?'π × b × n':'π × D × n','1000'),`π × ${fmt(c.groove?ae:d)}  × ${fmt(n)} / 1000 ≈ ${fmt(actual,2)} м/мин`)+
    block(fz?'Подача на зуб':'Подача за оборот',unit(fmt(fz||perRev,6),fz?'мм/зуб':'мм/об'),p.f?fraction('Vf из источника',fz?'n из источника × z':'n из источника'):'Значение из профиля',p.f?fraction(fmt(p.f),fmt(p.n)+(fz?' × '+z:'')):p.notice)+
    block('Подача по траектории',unit(fmt(vf,2),'мм/мин'),fz?'V<sub>f</sub> = n × z × f<sub>z</sub>':'V<sub>f</sub> = n × f<sub>n</sub>',`${fmt(n)} × ${fz?z+' × ':''}${fmt(fz||perRev,6)} ≈ ${fmt(vf,2)}`)+
    (c.effective?block('Эффективный диаметр сферы',unit(fmt(c.effective,5),'мм'),'Dэфф = 2 × √(h × (D − h))','На плоскости h = min(ap, D/2). При наклоне проверьте контакт в CAM.'):'')+
@@ -240,7 +241,7 @@ export function initMill(update,draw){
   draw(side,s.kind,c.groove)
   const info=issues.map(warn).join('')
   $('compactResults').classList.toggle('blocked',pending)
-  const limit=!pending&&c.limited?`Обороты ${fmt(c.target,0)} → ${fmt(n)} об/мин. Ограничение — ${c.limiting}. Сохранена подача ${fz?'на зуб':'за оборот'}.`:''
+  const limit=!pending&&c.limited?`Сохранена подача ${fz?'на зуб':'за оборот'}.`:''
   if($('lenText'))set('lenText',c.long?'Длинный инструмент или вылет больше 4D. Проверьте жёсткость.':'Заточка и вылет нужны для проверки глубины. Укажите их, если известны.')
   if($('toolRef'))$('toolRef').innerHTML=invalid?info:hint(p.source+'. '+p.notice)+info
   if($('entryRef'))set('entryRef',entryF&&!pending?`Вход ${fmt(entryF,2)} мм/мин${s.ramp?' по вашим данным':' · по таблице фрезы'}.`:s.ramp?'Проверьте параметры входа и допустимый угол.':'Для входа сверьте подачу с данными фрезы.')
@@ -257,7 +258,11 @@ export function initMill(update,draw){
    $('stepPreview').innerHTML='<span>Шаг по Z · '+(s.step?'свой предел':'авто')+'</span><strong>'+msg+'</strong>'
   }
   const basis=$('rpmReason')
-  if(basis)basis.textContent=pending?'':c.limited?'Расчёт '+fmt(c.target,0)+' → '+fmt(n,0)+' об/мин. Ограничивает '+c.limiting+'.':(p.vc?'По скорости резания':'По режиму фрезы')+' '+fmt(n,0)+' об/мин. Предел шпинделя '+fmt(maxRpm,0)+'.'
+  if(basis){
+   const line=c.limited?'Ограничение · '+c.limiting+'. '+fmt(c.target,0)+' → '+fmt(n,0)+' об/мин.':''
+   const reason=p?.speedNote||(c.manual?'По вашим данным.':p?.series?'По карте спиральной фрезы.':'')
+   basis.textContent=pending?'':[line,reason].filter(Boolean).join(' ')
+  }
   $('steps').innerHTML=formula()
   const lines=[]
   if(c.groove&&!pending)lines.push(['Угол и кончик',fmt(c.groove.a)+'° · '+fmt(c.groove.tip)+' мм'])
@@ -276,7 +281,7 @@ export function initMill(update,draw){
    (limit?`<div class="limitLine">${limit}</div>`:'')+
    (!invalid&&!pending&&notes.length?hint(notes[0]):'')+
    (invalid?'':`<details class="sourceNote"><summary>${p.source}</summary><p>${p.notice}</p>${notes.slice(pending?0:1).map(v=>`<p>${v}</p>`).join('')}${origin(s,c)}${compare(s,c)}</details>`)
-  const report=pending?'':[label(s)+' · '+ops[s.task||s.cut],machines[s.machine]+' · '+coolants[s.cool],tool+' · '+coats[s.coat],`S ${n} об/мин · F ${fmt(vf,3)} мм/мин`,`Шаг Z ${fmt(dz,6)} мм · ${s.kind==='ball'?'шаг строк':'ширина'} ${fmt(ae,6)} мм`,...lines.map(l=>l.join(' · ')),c.manual?'Свой режим':p.outside?'Оценка вне таблицы':c.ref?.estimate?'Ориентир для пробы':'По карте инструмента',p.source,p.notice,...notes,'Проверьте на пробной заготовке.'].join('\n')
+  const report=pending?'':[label(s)+' · '+ops[s.task||s.cut],machines[s.machine]+' · '+coolants[s.cool],tool+' · '+coats[s.coat],`S ${n} об/мин · F ${fmt(vf,3)} мм/мин`,`Шаг Z ${fmt(dz,6)} мм · ${s.kind==='ball'?'шаг строк':'ширина'} ${fmt(ae,6)} мм`,...lines.map(l=>l.join(' · ')),c.manual?'Свой режим':p.outside?'Оценка вне таблицы':c.ref?.estimate?'Ориентир для пробы':'По карте инструмента',p.source,...new Set([p.speedNote,p.notice,...notes].filter(Boolean)),'Проверьте на пробной заготовке.'].join('\n')
   return {inputs:pending?{...c,invalid:true,limited:false}:c,report}
  }
  function chooseTool(shape){

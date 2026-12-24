@@ -64,3 +64,9 @@ button:is([data-help],.zHelp):after{inset:0}
 #rpmReason:empty,#drillRefs:empty{display:none}
 #zExplain{line-height:1.45}
 #millInputs input,#millInputs select{min-width:0}
+
+#sharedLimit>summary{cursor:pointer;color:#803913;list-style-position:inside;font-weight:650;font-size:.94rem;padding:10px 0;min-height:42px}
+#sharedLimit[open]>summary{margin-bottom:4px}
+#sharedLimit[open]{padding-bottom:12px}
+#rpmReason{color:#414b57;font-size:.91rem}
+#rpmReason:empty{display:none}

@@ -104,17 +104,23 @@ function update(){
  set('maxError',bad?'Введите целое число оборотов больше нуля.':'')
  recalculate(maxRpm)
  const c=inputs
- $('atLimit').hidden=$('maxNotice').hidden=!c.limited
+ const spindleBound=c.limited&&(drilling?!c.zLimited:c.limiting?.includes('шпиндель'))
+ $('atLimit').hidden=!c.limited
+ $('maxNotice').hidden=!spindleBound
+ if(bad)$('sharedLimit').open=true
+ if(!spindleBound){set('maxComparison','');set('maxExplanation','')}
  if(bad)set('limits','Проверьте предел оборотов')
- set('atLimit',drilling?(c.zLimited?'Учтён предел подачи Z':'Учтён предел шпинделя'):'Предел · '+(c.limiting||'станок'))
+ set('atLimit',!c.limited?'':drilling?(c.zLimited?'Учтён предел подачи Z':'Учтён предел шпинделя'):'Предел · '+(c.limiting||'станок'))
  if(c.limited){
   const original=drilling&&c.manual&&c.mode!=='vc'?'По паспорту':'По расчёту'
   const source=round(c.target)===round(c.n)?fmt(c.target,0,3):round(c.target)
   const line=original+' '+source+' → '+round(c.n)+' об/мин'
   const keep=drilling||c.fz===null?'Подача за оборот сохранена.':'Подача на зуб сохранена.'
   const speed='Скорость резания при этих оборотах ≈ '+fmt(c.actual,0,2)+' м/мин.'
-  set('maxComparison',line)
-  set('maxExplanation',speed+' '+keep+' Проверьте, подходит ли эта скорость инструменту.')
+  if(spindleBound){
+   set('maxComparison',line)
+   set('maxExplanation',speed+' '+keep+' Проверьте, подходит ли эта скорость инструменту.')
+  }
   if(report)report+='\n'+(drilling?(c.zLimited?'Учтён предел подачи Z. ':'Учтён предел шпинделя. '):'Ограничение — '+c.limiting+'. ')+line+'. '+speed+' '+keep
  }
  if(drilling)$('compactResults').classList.toggle('blocked',!!(c.error||c.outsideRange))

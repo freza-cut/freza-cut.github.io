@@ -140,7 +140,7 @@ function select(s){
    if(k==='v'&&[15,30,45].includes(angle))check('naco','Серия гравёров для пластика с этими углами.')
    if(ball&&z===2)check('zrn',polymerNote)
    if(k==='plastic'&&z===3){
-    if(pmma||['pp','pom','pa'].includes(m))option('dlcsh','Трёхзубая серия. Для полиамида проверьте марку литого капролона.')
+    if(pmma||['pp','pom','pa','pvc','abs'].includes(m))option('dlcsh','Трёхзубая серия. Для полиамида проверьте марку литого капролона.')
     if(d>=1&&d<=12)check('dlciguss',polymerNote)
    }
   }
