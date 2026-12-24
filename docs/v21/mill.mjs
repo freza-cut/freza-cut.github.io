@@ -16,9 +16,9 @@ const materials={
  steel:['Стали',{steel:'Углеродистая · S50C',alloy:'Легированная · SCM / SKD',inox:'Нержавеющая · SUS'}]
 }
 const machines={light:'Лёгкий портал',medium:'Усиленный портал',heavy:'Промышленный портал',rigid:'Жёсткий обрабатывающий центр'}
-const edges={none:'Вывести стружку',thin:'Меньше поднимать лист',top:'Чистый верх',bottom:'Чистый низ',both:'Обе кромки',room:'Вместительная канавка · U',chips:'Короткая стружка · V'}
+const edges={none:'Вывести стружку',thin:'Уменьшить подъём листа',top:'Чистый верх',bottom:'Чистый низ',both:'Обе кромки',room:'Вместительная канавка · U',chips:'Короткая стружка · V'}
 const coolants={air:'Обдув воздухом',mql:'Масляный туман · MQL',wet:'Жидкая СОЖ',dry:'Всухую · без обдува',vac:'Сухой рез с вытяжкой'}
-const entries={none:'Без расчёта входа',open:'С края или из отверстия',ramp:'Вниз по наклонной прямой',helix:'По кругу с углублением',axial:'Вертикально вниз'}
+const entries={none:'Без расчёта входа',open:'С края или из отверстия',ramp:'По наклонной',helix:'По спирали вниз',axial:'Вертикально вниз'}
 const defaults=()=>({task:'slot',group:'nonferrous',mat:'d16',machine:'light',path:'through',edge:'none',kind:'alu',d:'3',z:'2',cut:'slot',cool:'air',entry:'none',mode:'auto',units:'vc',depth:'',length:'',reach:'',min:'',feedMax:'',toolMax:'',up:'',angle:'',ramp:'',step:'',rated:'',charge:'',ap:'',ae:'',zero:'bed',through:'',pad:'',coat:'unknown',rasp:'ten',catalog:false,tip:'0',included:'90'})
 const label=s=>materials[s.group][1][s.mat]
 const fmt=(x,p=4)=>Number(x).toLocaleString('ru-RU',{maximumFractionDigits:x>0&&x<10**(-p)?10:p}).replace(/\u00a0/g,'\u202f')
@@ -77,12 +77,12 @@ function table(s,d,z,side){
  const k=g==='nonferrous'&&s.kind==='o'?'alu':s.kind
  const pc=g==='plastic',metal=g==='nonferrous',wood=g==='wood'
  const cnc=machine==='rigid'
- if(k==='u'||metal&&k==='straight')return {error:'Для этой геометрии нужны данные изготовителя. Выберите «Свой режим».'}
+ if(k==='u'||metal&&k==='straight')return {error:'Выберите «Свой режим» и введите данные фрезы из паспорта.'}
  if(['vf','v','ball','face','radius'].includes(k))return taskProfile(s)
  if(g==='steel'||(cnc&&m==='alu'&&k==='alu'&&z===2&&shortAlTool(s,d))){
-  if(!cnc)return {error:'Для стали нужен станок с допуском к такой обработке. Справочные режимы есть для жёсткого центра с СОЖ.'}
+  if(!cnc)return {error:'Режимы для стали рассчитаны на жёсткий центр с СОЖ. Проверьте допуск станка.'}
   const ref=(k==='steel'||k==='alu')&&rigid(m,d,z,side)
-  if(!ref)return {error:g==='steel'?'Нет режима для этого сочетания. В справочнике для паза есть Z2, для бокового реза Z2 и Z4. Если фреза другая, выберите «Свой режим».':'Для этого диаметра нет режима данной серии. Выберите «Свой режим» и внесите данные вашей фрезы.'}
+  if(!ref)return {error:g==='steel'?'Для паза есть данные на 2 зуба, для бокового реза — на 2 или 4. Для другой фрезы выберите «Свой режим».':'Диаметра нет в таблице. Введите данные фрезы в разделе «Свой режим».'}
   return {...ref,oil:['wet'],type:'rigid'}
  }
  if(g==='carbon'){
@@ -97,7 +97,7 @@ function table(s,d,z,side){
  const base={ae:side?.25*d:d,ap:side?d:machineZ,machineZ:side?null:machineZ,oil:metal?['air','mql','wet']:wood?['vac']:['air','vac'],type:'portal'}
  const forSlot=(ref)=>{
   const ap=side?ref.ap:Math.min(ref.ap,machineZ)
-  return {...base,...ref,ap,source:ref.source+(ap<ref.ap?' + предел портала':'')}
+  return {...base,...ref,ap,source:ref.source+(ap<ref.ap?' · шаг ограничен станком':'')}
  }
  const aluminum=metal&&['d16','alu','wrought'].includes(m)
  const zrn=aluminum&&s.coat==='zrn'&&[3.175,4.7625,6.35].includes(d)
@@ -106,32 +106,32 @@ function table(s,d,z,side){
  if((metal||pc)&&(down||s.kind==='o'&&z===1&&!side&&(zrn||naco))){
   if(!side&&(!down||s.path!=='blind')&&z===1&&(zrn||naco)){
    const ipm=metal?(d===3.175?35:55):(d===3.175?70:145)
-   return forSlot({n:18000,f:ipm*25.4,ap:d,oil:metal?['mql','wet']:['air','vac'],source:'O-фреза '+(down?'вниз':'вверх')+' · Z1',notice:'Нижняя граница подачи для спиральной O-фрезы указанной серии. Проверьте допуск к заготовке.'+(down?' Нужен выход стружки снизу.':'')})
+   return forSlot({n:18000,f:ipm*25.4,ap:d,oil:metal?['mql','wet']:['air','vac'],source:'O-фреза '+(down?'вниз':'вверх')+' · 1 зуб',notice:'Выбрана минимальная подача из таблицы для этой O-фрезы. Проверьте, подходит ли она для материала.'+(down?' Нужен выход стружки снизу.':'')})
   }
-  if(side)return {error:'Для бокового прохода спиралью вниз укажите режим своей фрезы. Данные для полного паза сюда не переносятся.'}
-  if(s.path==='blind')return {error:'В глухом пазу нет выхода стружки снизу. Выберите отвод вверх или укажите режим своей фрезы.'}
-  return {error:'Для спирали вниз нужен отдельный режим. '+(aluminum?'Есть данные для O-фрез Z1 с ZrN в пазу Ø3,175, 4,7625 и 6,35 мм.':pc&&m!=='acp'?'Есть данные по пазу для O-фрез Z1 с nACo Ø3,175 и 6,35 мм.':'')+' Введите параметры вашей фрезы на шаге 3.'}
+  if(side)return {error:'Для спирали вниз введите данные бокового реза. Режим для паза не подходит.'}
+  if(s.path==='blind')return {error:'В глухом пазу стружка не выходит вниз. Выберите отвод вверх или введите свой режим.'}
+  return {error:'Для спирали вниз нужен отдельный режим. '+(aluminum?'Для паза есть данные на однозубые O-фрезы с ZrN Ø3,175, 4,7625 и 6,35 мм.':pc&&m!=='acp'?'Для паза есть данные на однозубые O-фрезы с nACo Ø3,175 и 6,35 мм.':'')+' Введите параметры вашей фрезы на шаге 3.'}
  }
  if(pc&&k==='o'&&side&&z===1&&['pe','pa'].includes(m)){
-  return {error:'Для этой серии по ПЭ и полиамиду нет ширины и глубины прохода. '+(d===3?'Ориентир для Ø3 без покрытия с хвостовиком 3,175 мм — 10 600 об/мин и 480 мм/мин. ':'')+'Задайте полный режим для бокового реза.'}
+  return {error:'Для полиэтилена и полиамида в таблице нет ширины и глубины прохода. '+(d===3?'Для Ø3 без покрытия с хвостовиком 3,175 мм в таблице указаны 10 600 об/мин и 480 мм/мин. ':'')+'Задайте полный режим для бокового реза.'}
  }
  if(metal&&['copper','brass','d16','alu','wrought'].includes(m)&&['alu','nonferrous'].includes(k)){
   if(side&&z===1&&s.coat==='dlc'&&s.kind!=='o'){
    const i=[1,1.5,2,3.175,4,6,8,10].indexOf(d)
-   if(i>=0)return {n:[24000,24000,24000,24000,19900,13300,9900,8000][i],f:[240,360,480,760,800,800,790,800][i],ap:1.2*d,ae:.2*d,vcMin:150,upperOnly:true,oil:['air','mql'],source:'Один зуб · DLC',notice:'Боковой проход, однозубая серия ET-ES004 с DLC. Глубина и ширина даны как верхние границы. На слабой установке уменьшите шаг.'}
+   if(i>=0)return {n:[24000,24000,24000,24000,19900,13300,9900,8000][i],f:[240,360,480,760,800,800,790,800][i],ap:1.2*d,ae:.2*d,vcMin:150,upperOnly:true,oil:['air','mql'],source:'Один зуб · DLC',notice:'Боковой рез, ET-ES004 с DLC. Указаны предельные глубина и ширина. Если станку не хватает жёсткости, уменьшите шаг.'}
   }
   // Uncoated Z3, contour only. Keep each catalog rpm/feed pair together.
   if(side&&z===3&&s.coat==='bare'){
    const i=[1,2,3,4,5,6,8,10,12].indexOf(d)
-   if(i>=0)return {n:[24000,23900,15900,11900,9500,8000,6000,4800,4000][i],f:[470,930,930,930,930,940,940,940,940][i],ap:1.5*d,ae:.2*d,vcMin:60,upperOnly:true,oil:['air','mql'],source:'Три зуба · без покрытия',notice:'Боковой проход по алюминию, латуни или меди. Шаг и ширина — верхние границы для жёсткой установки.'}
+   if(i>=0)return {n:[24000,23900,15900,11900,9500,8000,6000,4800,4000][i],f:[470,930,930,930,930,940,940,940,940][i],ap:1.5*d,ae:.2*d,vcMin:60,upperOnly:true,oil:['air','mql'],source:'Три зуба · без покрытия',notice:'Боковой проход по алюминию, латуни или меди. Максимальные шаг и ширина рассчитаны на жёсткую установку.'}
   }
   if(side&&z===2&&s.coat==='bare'){
    const i=[1,1.5,2,3,4,5,6,8,10,12].indexOf(d)
-   if(i>=0)return {n:[24000,24000,23900,15900,11900,9500,8000,6000,4800,4000][i],f:i===0?430:i===1?650:860,ap:1.5*d,ae:.2*d,vcMin:60,upperOnly:true,oil:['air','mql'],source:'Два зуба · без покрытия',notice:'Восходящая спираль, профиль по алюминию и сплавам меди. Ширина и шаг указаны как верхние границы. Сверьте мощность и вылет.'}
+   if(i>=0)return {n:[24000,24000,23900,15900,11900,9500,8000,6000,4800,4000][i],f:i===0?430:i===1?650:860,ap:1.5*d,ae:.2*d,vcMin:60,upperOnly:true,oil:['air','mql'],source:'Два зуба · без покрытия',notice:'Спираль вверх, боковой рез. Указаны предельные ширина и шаг. Проверьте мощность и вылет.'}
   }
   if(['brass','copper'].includes(m)&&z===1&&['bare','unknown'].includes(s.coat)){
    const i=[1,1.5,2,3,4,5,6].indexOf(d)
-   if(i>=0)return forSlot({n:1000*(side?[24,24,24,23,20,16,13]:[24,24,23,20,16,13,11])[i],f:(side?[120,170,240,280,400,480,650]:[120,170,230,240,320,390,550])[i],ap:side?d:[.1,.15,.4,.6,.8,1,1.2][i],ae:side?.2*d:d,source:'Один зуб · медь и латунь',notice:'Фреза без покрытия с отводом вверх. Использована нижняя пара из диапазона, шаг в пазу ограничен по порталу.',oil:['air','mql']})
+   if(i>=0)return forSlot({n:1000*(side?[24,24,24,23,20,16,13]:[24,24,23,20,16,13,11])[i],f:(side?[120,170,240,280,400,480,650]:[120,170,230,240,320,390,550])[i],ap:side?d:[.1,.15,.4,.6,.8,1,1.2][i],ae:side?.2*d:d,source:'Один зуб · медь и латунь',notice:'Фреза без покрытия, стружка выходит вверх. Выбран начальный режим из таблицы. Шаг в пазу зависит от станка.',oil:['air','mql']})
   }
  }
  if((metal&&['alu','d16','wrought'].includes(m)&&k==='alu'||pc&&k==='o'&&['pvc','acrylic','extruded'].includes(m))&&z===1){
@@ -139,7 +139,7 @@ function table(s,d,z,side){
   if(i>=0&&(['unknown','bare'].includes(s.coat)||s.coat==='dlc'&&d<=3)){
    const n=(side?[24,24,24,20,14,18,14]:[24,24,24,22,18,14,12])[i]*1000
    const f=(pc?(side?[170,240,290,300,340,630,770]:[170,240,290,330,430,490,660]):(side?[120,170,240,240,280,540,700]:[120,170,240,260,360,420,600]))[i]
-   return forSlot({n,f,ap:side?d:[.1,.15,.4,.6,.8,1,1.2][i],ae:side?.2*d:d,source:'Один зуб · нижняя пара',notice:(s.coat==='dlc'&&d<=3?'Спираль вверх DLC, хвостовик 3,175 мм. ':'Спираль вверх без покрытия. ')+(pc?'Термопласт.':'Сплав с Si < 8 %.')+' Проверьте размер хвостовика и отвод стружки.',oil:pc?['air','wet']:['air','mql']})
+   return forSlot({n,f,ap:side?d:[.1,.15,.4,.6,.8,1,1.2][i],ae:side?.2*d:d,source:'Однозубая фреза · начальный режим',notice:(s.coat==='dlc'&&d<=3?'Спираль вверх, покрытие DLC, хвостовик Ø3,175 мм. ':'Спираль вверх без покрытия. ')+(pc?'Термопласт.':'Сплав с содержанием кремния менее 8 %.')+' Проверьте размер хвостовика и отвод стружки.',oil:pc?['air','wet']:['air','mql']})
   }
  }
  if(wood&&!side){
@@ -164,7 +164,7 @@ function auto(s,d,z,side){
   row.upperOnly||s.group==='nonferrous'||s.group==='plastic'?['bare','dlc'].includes(s.coat):
   strict)
  const useTable=compatible&&(strict||!row.oil||row.oil.includes(s.cool))
- if(strict&&!useTable)return {error:'Эта карта не подходит. На шаге 3 выберите «По геометрии и материалу» или другое исполнение.'}
+ if(strict&&!useTable)return {error:'Серия не подходит. На шаге 3 выберите «По форме фрезы и материалу» или другую серию.'}
  const limit=side?null:slotCap(s,d)
  if(useTable){
   let p={...row}
@@ -173,7 +173,7 @@ function auto(s,d,z,side){
    if(estimate.error)return estimate
    p.ap=Math.min(p.ap||Infinity,p.catalogZ||Infinity,estimate.ap)
    p.adjusted=true
-   p.notice+=' Шаг Z оценён по группе.'
+   p.notice+=' Шаг по Z рассчитан примерно для этой группы материалов.'
   }
   if(limit&&p.type!=='rigid'&&p.ap>limit){
    p.ap=limit;p.machineZ=limit;p.adjusted=true
@@ -188,8 +188,8 @@ function auto(s,d,z,side){
  return p
 }
 
-const caution='Перепроверьте минимальные обороты, предел подачи и допуск инструмента.'
-const dust='Пыль углепластика проводит ток. Нужны защищённая электрика, местный отсос для этой пыли и средства защиты по инструкции. Не сдувайте пыль и не подметайте её насухо.'
+const caution='Проверьте минимум оборотов, предел подачи и допустимые режимы фрезы.'
+const dust='Пыль углепластика проводит ток. Защитите электрику, включите подходящую вытяжку и используйте защиту по инструкции. Не сдувайте и не сметайте пыль насухо.'
 function calc(s,maxRpm){
  const reason=validateChoice(s,{materials,machine:machines,edge:edges,cool:coolants,entry:entries},toolsFor)
  if(reason)return {invalid:true,issues:[reason],notes:[]}
@@ -206,10 +206,10 @@ export function depthPlan(s){
  const exit=cross?(readLength(s.through)??0):0
  const pad=readLength(s.pad)
  if(!['bed','pad','top','topPad'].includes(zero))return {error:'Выберите положение нуля Z.'}
- if(sheet!==null&&!(sheet>=.000001&&sheet<=1e7))return {error:'Укажите положительную глубину или толщину листа.'}
- if(!(exit>=0&&exit<1e7))return {error:'Выход в подложку задаётся положительным числом или нулём.'}
+ if(sheet!==null&&!(sheet>=.000001&&sheet<=1e7))return {error:'Глубина или толщина листа должна быть больше нуля.'}
+ if(!(exit>=0&&exit<1e7))return {error:'Укажите, на сколько миллиметров фреза войдёт в подложку, или введите 0.'}
  if(exit>0){
-  if(!['pad','topPad'].includes(zero))return {error:'Выход ниже листа допустим только с жертвенной подложкой.'}
+  if(!['pad','topPad'].includes(zero))return {error:'Чтобы опустить фрезу ниже листа, положите под него сменную подложку.'}
   if(!(pad>exit&&pad<=1e7))return {error:'Укажите толщину подложки. Выход должен быть меньше неё, чтобы не задеть стол.'}
   if(!sheet)return {error:'Для выхода ниже листа укажите толщину заготовки.'}
  }
@@ -227,17 +227,17 @@ function candidate(s,maxRpm){
  if(s.kind==='vf'&&z!==1)return error('У выбранной прямой фрезы с V-канавкой один зуб.')
  if(s.kind==='u'&&z>3)return error('Для U-канавки здесь предусмотрено от 1 до 3 зубьев. Проверьте маркировку.')
  if(s.kind==='straight'&&s.group==='nonferrous'&&z!==2)return error('Для латуни и бронзы здесь предусмотрена прямая двухзубая фреза.')
- if(s.kind==='o'&&z!==1)return error('У выбранной O-фрезы один зуб. Если зубьев больше, выберите соответствующую геометрию.')
+ if(s.kind==='o'&&z!==1)return error('У этой O-фрезы один зуб. Если зубьев больше, выберите другой тип фрезы.')
  if(!Number.isSafeInteger(maxRpm)||maxRpm<=0)return error('Укажите максимальные обороты шпинделя.')
  for(const key of ['min','feedMax','toolMax','length','reach','depth','step',...(['compression','tct'].includes(s.kind)?['up']:[])]){
   const x=parsed[key]
-  if(x!==null&&!(x>0&&x<=1e7))return error('Проверьте формат. Введите положительное число или очистите необязательное поле.')
+  if(x!==null&&!(x>0&&x<=1e7))return error('Введите число больше нуля или оставьте необязательное поле пустым.')
  }
- if([min,toolMax].some(v=>v!==null&&!Number.isSafeInteger(v))||manual&&(s.units==='rpm'||['burr','v','ball'].includes(s.kind))&&!Number.isSafeInteger(rated))return error('Обороты задаются целым числом.')
+ if([min,toolMax].some(v=>v!==null&&!Number.isSafeInteger(v))||manual&&(s.units==='rpm'||['burr','v','ball'].includes(s.kind))&&!Number.isSafeInteger(rated))return error('Введите обороты целым числом.')
  if([length,reach,step,depth,up,...(manual?[ap,charge,...(side?[ae]:[])]:[])].some(x=>x!==null&&x<.000001))return error('Проверьте единицы. Минимальное значение для расчёта 0,000001.')
  if(min>maxRpm||toolMax&&toolMax<min)return error('Минимальные обороты станка выше заданного предела.')
  if(length&&reach&&length>reach)return error('Заточка длиннее вылета. Проверьте размеры и зажим хвостовика.')
- if(depth&&(length&&depth>length||reach&&depth>=reach))return error('Глубина превышает рабочую длину или патрон коснётся детали. Проверьте вылет и заточку.')
+ if(depth&&(length&&depth>length||reach&&depth>=reach))return error('Не хватает длины заточки или патрон коснётся детали. Проверьте глубину и вылет.')
  const v=s.kind==='v',ball=s.kind==='ball'
  if(special(s)&&special(s)!==s.kind)return error('Выбранная фреза не соответствует операции на шаге 1.')
  if(v&&side||['face','ball'].includes(s.kind)&&!side)return error('Уточните задачу и форму фрезы.')
@@ -246,11 +246,11 @@ function candidate(s,maxRpm){
  let profile
  if(manual){
   if(!(rated>0&&charge>0&&ap>0&&(!side||ae>0&&ae<d))||Math.max(rated,charge,ap,side?ae:0)>1e7)
-   return error('Внесите данные одной строки паспорта на шаге 3. Для бокового реза ширина должна быть меньше диаметра.')
+   return error('На шаге 3 введите значения из одной строки паспорта. При боковом резе ширина меньше диаметра фрезы.')
   profile={...(s.units==='vc'&&!isBurr&&!v&&!ball?{vc:rated,fz:charge}:{n:rated,f:charge}),ap,ae:side?ae:d,source:'Данные пользователя',notice:'Сверьте материал, вылет, глубину, охлаждение и подачу врезания с указанными изготовителем.'}
  }else profile=auto(s,d,z,side)
  if(profile.error)return error(profile.error,profile)
- if(!(profile.ap>0&&Number.isFinite(profile.ap))||side&&!(profile.ae>0&&profile.ae<d)||!side&&!v&&profile.ae!==d)return error('Размеры реза выходят за границы выбранной геометрии.',profile)
+ if(!(profile.ap>0&&Number.isFinite(profile.ap))||side&&!(profile.ae>0&&profile.ae<d)||!side&&!v&&profile.ae!==d)return error('Проверьте глубину и ширину реза для этой фрезы.',profile)
  const groove=v?vSize(s,d,depth):null
  if(groove?.error)return error(groove.error,profile)
  if(v&&!(groove.width>=.000001))return error('Проверьте ширину V-канавки.')
@@ -258,9 +258,9 @@ function candidate(s,maxRpm){
   if(profile.height&&depth>profile.height+1e-9)return error('Глубина больше высоты режущего конуса '+fmt(profile.height)+' мм.',profile)
   profile={...profile,ae:groove.width}
  }
- if(profile.catalogZ&&step&&step>profile.catalogZ)return error('Шаг выше глубины в этой строке каталога ('+fmt(profile.catalogZ,6)+' мм). Для другой глубины нужен отдельный режим.',profile)
+ if(profile.catalogZ&&step&&step>profile.catalogZ)return error('Шаг выше предела из каталога ('+fmt(profile.catalogZ,6)+' мм). Для другой глубины нужен отдельный режим.',profile)
  if(profile.verifiedStep&&!feedMax)notes.push('Сравните подачу с максимальной скоростью осей станка.')
- if(profile.ap&&step&&step>profile.ap)return error(`Указанный шаг больше ${fmt(profile.ap)} мм для этого профиля. Уменьшите его на шаге 4.`,profile)
+ if(profile.ap&&step&&step>profile.ap)return error(`Шаг выше ${fmt(profile.ap)} мм. Уменьшите его на шаге 4.`,profile)
  const ceiling=step||profile.ap
  if(!ceiling)issues.push('Проверьте предел глубины одного прохода.')
  const passes=depth&&ceiling?Math.max(1,Math.ceil((depth/ceiling)*(1-Number.EPSILON))):null
@@ -274,38 +274,38 @@ function candidate(s,maxRpm){
  const perRev=profile.f?profile.f/target:profile.fz*z
  const feedRpm=feedMax?Math.floor((feedMax/perRev)*(1+2*Number.EPSILON)):Infinity
  const n=Math.min(Math.round(target),maxRpm,toolMax||Infinity,feedRpm),limited=n<Math.round(target)
- if(n<1||n<min||!Number.isSafeInteger(n)||!Number.isSafeInteger(Math.round(target))||!Number.isFinite(perRev)||perRev<1e-9||!(perRev>0&&perRev<1e5))return error('Обороты недостижимы с указанными пределами. Проверьте минимум шпинделя и допустимую подачу. Увеличивать обороты автоматически нельзя.',profile)
+ if(n<1||n<min||!Number.isSafeInteger(n)||!Number.isSafeInteger(Math.round(target))||!Number.isFinite(perRev)||perRev<1e-9||!(perRev>0&&perRev<1e5))return error('Эти обороты недостижимы. Проверьте минимум оборотов шпинделя и предел подачи.',profile)
  const actual=n*Math.PI*(v?groove.width:d)/1000,vf=perRev*n
  const limiting=limited?[
   maxRpm===n?'шпиндель':null,toolMax===n?'оснастка':null,
   feedRpm===n?'подача осей':null
  ].filter(Boolean).join(', '):''
  if(vf<.01||vf>1e7||!Number.isFinite(vf))return error('Проверьте подачу и единицы измерения.')
- if(profile.type==='rigid'&&d<=.3&&s.group==='steel')notes.push('Микрофреза. Взята отдельная строка для этого диаметра. Проверьте биение и достижимые обороты.')
+ if(profile.type==='rigid'&&d<=.3&&s.group==='steel')notes.push('Для микрофрезы проверьте биение и доступные обороты.')
  if(profile.vcMin&&actual<profile.vcMin){
   // A small-diameter row can specify an rpm below the general Vc band.
-  if(profile.n&&profile.n*Math.PI*d/1000<profile.vcMin&&n===profile.n)notes.push('Для малого диаметра применены обороты из отдельной строки.')
+  if(profile.n&&profile.n*Math.PI*d/1000<profile.vcMin&&n===profile.n)notes.push('Для этого малого диаметра в таблице указаны отдельные обороты.')
   else issues.push('Скорость ниже диапазона каталога. Нужен другой инструмент или паспортный режим.')
  }
- if(profile.approx)notes.push('Промежуточный диаметр. Подача оценена по соседним значениям.')
+ if(profile.approx)notes.push('Подача рассчитана по двум ближайшим диаметрам.')
  if(long){
-  notes.push('Заточка или вылет больше 4D. Риск прогиба выше. Единого процента коррекции нет.')
+  notes.push('Заточка или вылет длиннее четырёх диаметров. Фреза может прогнуться.')
   if(!manual)issues.push('Для длинного инструмента укажите паспортные данные с учётом вылета.')
  }
  if(!manual&&s.group==='nonferrous'&&s.cool==='air')notes.push('Обдув убирает стружку. Для вязкого металла проверьте, разрешён ли рез без смазки.')
- if((!length||!reach)&&depth)notes.push('Перед запуском убедитесь, что заточки хватит на всю глубину и патрон пройдёт над заготовкой.')
- if(profile.oil&&!profile.oil.includes(s.cool))issues.push('Профиль рассчитан на другой отвод стружки. Выберите «'+profile.oil.map(x=>coolants[x]).join('» или «')+'» либо используйте паспорт для ваших условий.')
- if(ball)notes.unshift('У сферы скорость по наружному диаметру номинальная. К центру торца она падает до нуля.')
+ if((!length||!reach)&&depth)notes.push('Проверьте, хватит ли длины заточки и не заденет ли патрон заготовку.')
+ if(profile.oil&&!profile.oil.includes(s.cool))issues.push('Этот режим требует другого способа охлаждения или отвода стружки. Выберите «'+profile.oil.map(x=>coolants[x]).join('» или «')+'» либо используйте паспорт для ваших условий.')
+ if(ball)notes.unshift('Скорость указана по краю фрезы. В центре сферического торца она равна нулю.')
  if(board&&s.cool!=='vac')issues.push('При обработке древесины нужна местная вытяжка для древесной пыли.')
  if(comp&&s.cool!=='vac')issues.push('Для сухой обработки композитов нужен местный отсос пыли. Обдув не подходит.')
- if(s.group==='steel'&&s.machine!=='rigid')issues.push('Не подтверждена пригодность портала для стали.')
+ if(s.group==='steel'&&s.machine!=='rigid')issues.push('Проверьте, допускает ли станок обработку стали.')
  if(s.group==='plastic'&&['mql','wet'].includes(s.cool))notes.push('Жидкость должна быть совместима с полимером. Иначе возможны трещины.')
- if(!manual&&!comp&&s.machine==='rigid'&&profile.type==='portal')notes.push('Использована карта портальной фрезы без увеличения нагрузки.')
- if(!manual&&['alu','o','down'].includes(s.kind)&&profile.source.startsWith('O-фреза')&&limited)notes.unshift('Исходные значения даны при 18 000 об/мин. Снижение оборотов с сохранением подачи на зуб требует сверки с допуском по скорости резания.')
+ if(!manual&&!comp&&s.machine==='rigid'&&profile.type==='portal')notes.push('Взят режим для портала. Нагрузка не увеличена.')
+ if(!manual&&['alu','o','down'].includes(s.kind)&&profile.source.startsWith('O-фреза')&&limited)notes.unshift('В таблице 18 000 об/мин. Подача на зуб сохранена. Сверьте новую скорость резания с паспортом фрезы.')
  if(s.kind==='down'&&board)notes.unshift('Прижим спиралью не заменяет крепление. Стружке нужен выход снизу.')
- if(board&&s.edge!=='none'&&s.kind!==toolsFor(s)[0])notes.push('Для выбранной стороны есть другая предпочтительная геометрия. Проверьте кромку на обрезке.')
+ if(board&&s.edge!=='none'&&s.kind!==toolsFor(s)[0])notes.push('Для этой кромки лучше подходит другая форма фрезы. Проверьте рез на обрезке.')
 
- if(!manual&&fiber(s)&&limited&&s.catalog)issues.push('Для выбранной карты обороты ниже табличных. Нужен другой диапазон шпинделя или режим.')
+ if(!manual&&fiber(s)&&limited&&s.catalog)issues.push('Обороты ниже указанных в таблице. Смените диапазон шпинделя или выберите другой режим.')
  if(dz&&length&&dz>length||reach&&dz>=reach)return error('Шаг больше рабочей длины или вылета. Уменьшите шаг по Z.')
  if(['compression','tct'].includes(s.kind)){
   const cross=s.path!=='blind'
@@ -320,12 +320,12 @@ function candidate(s,maxRpm){
 
  if(s.entry!=='none'&&s.entry!=='open'){
   if(s.entry==='axial'&&(comp||board||s.mat==='pc'||isBurr))issues.push('Для этого материала или насечки выберите другой вход.')
-  notes.push('Проверьте по исполнению фрезы допустимость входа, угол и свободное место на траектории.')
+  notes.push('Проверьте, допускает ли фреза такой вход и угол. Убедитесь, что для входа хватит места.')
   if(ramp!==null&&!(ramp>0&&ramp<=1e6))issues.push('Проверьте подачу входа.')
   else if(ramp)entryF=ramp
   else if(s.entry==='ramp'&&profile.ratio)entryF=vf*profile.ratio
-  else issues.push('Для этого входа нужна отдельная подача по данным фрезы. Если нужна только подача реза, выберите «Без расчёта входа».')
-  if(s.entry==='helix')notes.push('Шаг за виток и диаметр окружности задайте в CAM по данным фрезы. Шаг реза по Z к витку не относится.')
+  else issues.push('Введите подачу врезания из паспорта фрезы или выберите «Без расчёта входа».')
+  if(s.entry==='helix')notes.push('Задайте диаметр спирали и спуск за виток в CAM по паспорту фрезы. Шаг по Z задаёт глубину прохода.')
   if(s.entry==='ramp'){
    if(!(angle>0&&angle<90))issues.push('Укажите разрешённый для этой фрезы угол спуска от поверхности заготовки.')
    else{
@@ -333,7 +333,7 @@ function candidate(s,maxRpm){
     if(entryF)vertical=entryF*Math.sin(angle*Math.PI/180)
    }
   }
-  if(feedMax&&entryF>feedMax)issues.push('Подача входа превышает предел подачи станка.')
+  if(feedMax&&entryF>feedMax)issues.push('Подача при врезании выше предела станка.')
  }
  return {d,z,side,groove,profile,issues,notes,actual,target,n,vf,fz:isBurr?null:perRev/z,limited,dz,ae:profile.ae,passes,depth,entryF,run,vertical,perRev,angle,manual,ceiling,long,limiting}
 }

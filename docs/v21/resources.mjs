@@ -10,15 +10,15 @@ const $=id=>document.getElementById(id)
 export function origin(s,c){
  if(!c||c.invalid||c.manual)return ''
  const p=c.profile,a=[]
- if(p.machineZ)a.push('Предел по классу станка взят по аналогии. Для паза '+fmt(p.machineZ/c.d)+' × '+fmt(c.d)+' = '+fmt(p.machineZ,5)+' мм.')
- if(p.lightSide)a.push('Ширина для лёгкого портала оценена по станку с алюминиевой рамой.')
- if(p.ap===null&&!p.verifiedStep)a.push('В испытании нет точного шага. Нужна глубина по данным вашей фрезы.')
- if(c.passes)a.push('Вся глубина разделена на '+c.passes+' равных проходов.')
+ if(p.machineZ)a.push('Примерный шаг по Z для паза на таком станке — '+fmt(p.machineZ/c.d)+' × '+fmt(c.d)+' = '+fmt(p.machineZ,5)+' мм.')
+ if(p.lightSide)a.push('Ширина реза примерная, по данным станка с алюминиевой рамой.')
+ if(p.ap===null&&!p.verifiedStep)a.push('В испытании не указан шаг. Возьмите его из паспорта фрезы.')
+ if(c.passes>1)a.push('Глубина разделена поровну. Число проходов — '+c.passes+'.')
  return a.map(t=>'<p>'+t+'</p>').join('')
 }
 export function compare(s,c){
  if(!c||c.invalid||c.manual)return ''
- if(c.profile.type==='test')return '<p>Качество кромки в опыте относится к конкретной фрезе и установке.</p>'
+ if(c.profile.type==='test')return '<p>На другой фрезе или станке качество кромки может отличаться.</p>'
  return ''
 }
 const selector=(title,items,k)=>`<div class="field"><select aria-label="${title}">${items.map(([v,t])=>`<option value="${v}" ${String(v)===String(k)?'selected':''}>${t}</option>`).join('')}</select><svg><use href="#down"/></svg></div>`
@@ -33,7 +33,7 @@ function showTool(k,anim=false,selectTool){
  </div>
  ${k==='tct'&&!anim?'<p class="tctCaption">На фото хвостовик снизу, кончик фрезы сверху. Видны два прямых ножа на разных уровнях.</p>':''}
  ${tabs([['pic','Фото'],['diagram','Как режет']],anim?'diagram':'pic','modeSwitch')}
- ${action?'<button class="confirmCoat atlasApply" type="button">'+action.title+' →</button>':selectTool?'<p class="subline">Для текущей заготовки эта форма не предлагается. Смените материал на шаге 1.</p>':''}
+ ${action?'<button class="confirmCoat atlasApply" type="button">'+action.title+' →</button>':selectTool?'<p class="subline">Для выбранного материала эта фреза не подходит. Проверьте материал на шаге 1.</p>':''}
  <dl class="toolFacts"><div><dt>Заготовка</dt><dd>${a.stock}</dd></div><div><dt>Режущая часть</dt><dd>${a.base}</dd></div></dl>
  ${compresses(k)?useCompression(k):`<div class="caption"><strong>${a.use}</strong><p>${a.why}</p><p class="note">${a.avoid}</p></div>`}
  ${grooveGuide(k)}

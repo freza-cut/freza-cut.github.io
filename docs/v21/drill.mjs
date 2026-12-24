@@ -88,33 +88,33 @@ export function drillCalc({tool,mat,d,vdi,vc,fn,manual=false,mode='vc',rated=nul
  const positive=v=>Number.isFinite(v)&&v>0
  if(!(positive(d)&&d>=.001&&d<=1000))return fail('Введите диаметр сверла от 0,001 до 1000 мм.')
  if(!manual){
-  if(ref?.needsGroup)return fail('Уточните группу заготовки по VDI или введите паспорт сверла.')
-  if(!ref?.fn)return fail('Нет справочных данных для этого сверла. Введите значения из паспорта.')
+  if(ref?.needsGroup)return fail('Выберите группу материала по VDI или введите данные из паспорта сверла.')
+  if(!ref?.fn)return fail('Для этого сверла введите значения из паспорта.')
   data.fn=fn=ref.fn
   data.vc=vc=ref.vc
  }
  if(manual){
   if(!['vc','rpm','feed'].includes(mode))return fail('Выберите формат паспортных данных.')
   if(mode!=='vc'){
-   if(!Number.isSafeInteger(rated)||rated<=0)return fail('Введите целое положительное число оборотов из паспорта.')
+   if(!Number.isSafeInteger(rated)||rated<=0)return fail('Введите обороты из паспорта целым числом больше нуля.')
    data.vc=vc=Math.PI*d*rated/1000
   }
   if(mode==='feed'){
-   if(!positive(rate))return fail('Введите подачу в мм/мин для паспортных оборотов.')
+   if(!positive(rate))return fail('Введите подачу в мм/мин при указанных оборотах.')
    data.fn=fn=rate/rated
   }
  }
- if(!positive(vc)||!positive(fn)||fn<1e-9||fn>1e5||vc>1e7)return fail('Оба паспортных значения должны быть больше нуля.')
+ if(!positive(vc)||!positive(fn)||fn<1e-9||fn>1e5||vc>1e7)return fail('Проверьте единицы измерения. Оба значения из паспорта должны быть больше нуля.')
  const ideal=manual&&mode!=='vc'?rated:1000*vc/(Math.PI*d)
  const speed=spindle(Math.round(ideal),maxRpm)
  if(speed.badLimit)return {...fail('Проверьте предел оборотов шпинделя.'),badLimit:true}
  if(minRpm!==null&&(!Number.isSafeInteger(minRpm)||minRpm<=0))return fail('Минимальные обороты должны быть целым числом больше нуля.')
- if(minRpm!==null&&maxRpm!==null&&minRpm>maxRpm)return fail('Минимум шпинделя выше максимальных оборотов.')
- if(maxFeedZ!==null&&!positive(maxFeedZ))return fail('Укажите положительную максимальную подачу Z или очистите поле.')
+ if(minRpm!==null&&maxRpm!==null&&minRpm>maxRpm)return fail('Минимальные обороты выше максимальных. Проверьте оба значения.')
+ if(maxFeedZ!==null&&!positive(maxFeedZ))return fail('Введите предел подачи Z больше нуля или очистите поле.')
  // Keep the selected feed per revolution. Round the axis-based ceiling down to a whole rpm.
  const zMax=maxFeedZ===null?Infinity:Math.floor((maxFeedZ/fn)*(1+2*Number.EPSILON))
  const n=Math.min(speed.n,zMax), zLimited=n<speed.n
- if(n<1&&zLimited)return fail('Подача Z слишком мала даже для одного оборота в минуту.')
+ if(n<1&&zLimited)return fail('При таком пределе подачи Z обороты ниже 1 об/мин.')
  if(minRpm!==null&&n<minRpm)return fail((zLimited?'При таком пределе подачи Z нужны ':'Для этого режима нужны ')+n+' об/мин. Это ниже минимума шпинделя. Выберите другой режим по паспорту.')
  const vf=n*fn, actual=Math.PI*d*n/1000
  if(!Number.isSafeInteger(Math.round(ideal))||Math.round(ideal)<1||![actual,vf].every(positive)||vf<.001||vf>1e7)return fail('Проверьте единицы измерения и значения параметров.')
@@ -127,10 +127,10 @@ export function drillGeometry(d,{thickness=null,point=null,exit=null,flute=null,
  if([thickness,point,exit,flute,reach].every(x=>x===null))return {}
  if(!(d>=.001&&d<=1000&&thickness>=.001&&thickness<=100000&&point>0&&point<180&&
  (exit===null||Number.isFinite(exit)&&exit>=0&&exit<=10000)&&[flute,reach].every(x=>x===null||x>0&&x<=100000)))
- return {error:'Для сквозного отверстия задайте толщину и полный угол вершины от 0 до 180° без крайних значений. Проверьте длины и выход.'}
+ return {error:'Укажите толщину детали и угол при вершине больше 0° и меньше 180°. Проверьте длины и выход сверла.'}
  const tip=d/(2*Math.tan(point*Math.PI/360)),travel=thickness+tip+(exit||0)
- if(!Number.isFinite(travel)||travel>100000||tip<.000001)return {error:'Проверьте угол и единицы глубины.'}
+ if(!Number.isFinite(travel)||travel>100000||tip<.000001)return {error:'Укажите угол в градусах и глубину в миллиметрах.'}
  if(flute&&flute<travel||reach&&reach<=travel||flute&&reach&&flute>reach)
- return {error:'Для полного выхода недостаточно рабочей длины или вылета. Проверьте зажим и зазор под деталью.'}
+ return {error:'Для сквозного отверстия не хватает рабочей длины или вылета. Проверьте оба размера, зажим и зазор под деталью.'}
  return {tip,travel}
 }

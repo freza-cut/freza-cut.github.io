@@ -49,16 +49,16 @@ function positioned(s,d,z,side,p){
   if(!x)return
   const i=side?1:3
   const r=m==='cast'?{n:x[i],f:x[i+1]}:rigid('alu',d,2,side)
-  if(r)return make(r.n,r.f,'ns-al', (m==='cast'?'По аналогу литья AC8C.':m==='alu'?'По карте 2017, 5052 и 7075.':'По аналогу 2017, 5052 и 7075.')+' Центр с СОЖ, Z2 до 3D. Для DLC и без покрытия обороты одинаковы.',.2)
+  if(r)return make(r.n,r.f,'ns-al', (m==='cast'?'Оценка по литейному сплаву AC8C.':m==='alu'?'Режим для сплавов 2017, 5052 и 7075.':'Оценка по сплавам 2017, 5052 и 7075.')+' Центр с СОЖ. Два зуба, длина заточки и вылет до трёх диаметров. С DLC и без него обороты одинаковы.',.2)
  }
  if(!['bare','unknown'].includes(coat))return
  if(k==='nonferrous'&&m==='copper'&&z===2){
   const x=copper.find(r=>r[0]===d)
-  if(x)return make(x[1],x[2],'osg-cu','Медь C1100, Z2 до 3D. Жёсткая установка с водосмешиваемой СОЖ.',.1)
+  if(x)return make(x[1],x[2],'osg-cu','Для меди C1100. Два зуба, заточка и вылет до трёх диаметров. Нужны жёсткая установка и водосмешиваемая СОЖ.',.1)
  }
  if(k==='rough'&&m!=='cast'&&z===3){
   const x=rough.find(r=>r[0]===d),i=side?1:3
-  if(x)return make(x[i],x[i+1],'osg-rf','Черновая Z3 до 3D по аналогу 7075. Жёсткая установка с водосмешиваемой СОЖ.',.2)
+  if(x)return make(x[i],x[i+1],'osg-rf','Черновой рез по данным для сплава 7075. Три зуба, заточка и вылет до трёх диаметров. Нужны жёсткая установка и водосмешиваемая СОЖ.',.2)
  }
 }
 function single(s,d,side,p,family){
@@ -70,7 +70,7 @@ function single(s,d,side,p,family){
   const up=k==='o',ds=up?[.79375,1.5875,2.38125,3.175,4.7625,6.35,7.9375,8,9.525]:[1.5,1.5875,3.175,4.7625,6.35]
   const feeds=up?[35,35,35,35,55,55,55,70,70]:[35,35,35,55,55]
   if(d>=ds[0]&&d<=ds.at(-1))return fromPair(p,1,18000,inch*linear(d,ds,feeds),'o-zrn',
-   'Паз, O-канавка с ZrN и смазкой.'+(ds.includes(d)?'':' Подача между табличными диаметрами.'))
+   'Паз O-фрезой с ZrN. Нужна смазка.'+(ds.includes(d)?'':' Подача рассчитана по двум соседним диаметрам.'))
  }
  if(!['air','mql'].includes(s.cool)||k==='down'||family==='bronze'||d<1||d>6)return
  const xs=[1,1.5,2,3,4,5,6]
@@ -83,8 +83,8 @@ function single(s,d,side,p,family){
   [[24,24,23,20,16,13,11],[120,170,230,240,320,390,550]])
  const step=[.1,.15,.4,.6,.8,1,1.2]
  return fromPair(p,1,linear(d,xs,speeds)*1000,linear(d,xs,feeds),'esa-metal',
-  'Ориентир Z1 по нижним парам оборотов и подачи.'+(family==='cast'?' Для литья с Si свыше 8 %.':'')+
-  (xs.includes(d)?'':' Промежуточный диаметр.'),{ap:side?p.ap:Math.min(p.ap,linear(d,xs,step))})
+  'Однозубая фреза. Выбран начальный режим из таблицы производителя.'+(family==='cast'?' Для литья с содержанием кремния выше 8 %.':'')+
+  (xs.includes(d)?'':' Обороты и подача рассчитаны по двум соседним диаметрам.'),{ap:side?p.ap:Math.min(p.ap,linear(d,xs,step))})
 }
 export function metalSpeed(s,d,z,side,p){
  const {kind:k,mat:m,coat}=s
@@ -93,7 +93,7 @@ export function metalSpeed(s,d,z,side,p){
  const machine=positioned(s,d,z,side,p)
  if(machine)return machine
  if(k==='ball'&&family==='alloy'&&z===2&&['bare','zrn'].includes(coat)&&[1,1.5875,6,6.35].includes(d))
-  return fromPair(p,z,18000,(d===1?20:d===1.5875?35:140)*inch,'sph-zrn','Карта сферической Z2 для рельефа по алюминию. Скорость у полюса ниже.')
+  return fromPair(p,z,18000,(d===1?20:d===1.5875?35:140)*inch,'sph-zrn','Двухзубая сферическая фреза по алюминию. К центру торца скорость резания снижается.')
  const one=z===1&&single(s,d,side,p,family)
  if(one)return one
  // No automatic increases for unspecified coatings or for unrelated geometries.
@@ -104,9 +104,9 @@ export function metalSpeed(s,d,z,side,p){
  if(standard){
   const vc=(zrn?coated:uncoated)*sfm*slotFactor
   const fz=linear(Math.min(d,12.7),diam,chip)*inch/1000
-  const stock=family==='cast'?'Ориентир по A380/A390. ':''
-  const relation=zrn?'с ZrN':coat==='bare'?'без покрытия':'без надбавки за покрытие'
-  return {...p,vc,fz,speedRef:'rl45',source:'Оценка · спираль 45°',speedNote:stock+'Ориентир для спирали 45° '+relation+'. '+(side?'Боковой проход.':'Полный паз, скорость снижена на 20 %.')+(d<diam[0]?' Подача на зуб пересчитана от Ø3,175.':''),
+  const stock=family==='cast'?'Оценка по сплавам A380 и A390. ':''
+  const relation=zrn?'с ZrN':coat==='bare'?'без покрытия':'без поправки на покрытие'
+  return {...p,vc,fz,speedRef:'rl45',source:'Оценка · спираль 45°',speedNote:stock+'Расчёт для спирали 45° '+relation+'. '+(side?'Боковой проход.':'Паз на всю ширину фрезы. Скорость резания снижена на 20 %.')+(d<diam[0]?' Подача на зуб пересчитана по данным для Ø3,175 мм.':''),
    outside:d<diam[0]||d>12.7}
  }
  // Different and unspecified flute forms: use the general-purpose 2L chart.
@@ -116,5 +116,5 @@ export function metalSpeed(s,d,z,side,p){
  const vc=speed*slotFactor
  const fz=linear(d,[3,6,12],loads)
  return {...p,vc,fz,speedRef:'general-metal',source:'Оценка · группа сплава',outside:k==='face'||d<3||d>12,
-  speedNote:(side?'Боковой проход. ':'Паз на полную ширину, 80 % базовой скорости. ')+'Оценка по группе сплава без надбавки за покрытие.'}
+  speedNote:(side?'Боковой проход. ':'Паз на всю ширину фрезы. Взято 80 % исходной скорости резания. ')+'Расчёт по группе сплава без поправки на покрытие.'}
 }

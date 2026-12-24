@@ -53,11 +53,11 @@ function byGroup(s,d,z,side){
    [.3,.4,.5,.8,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,11,12])
   const r=rigid(m,ref,teeth,side)
   return {...fromRow(ref,d,r.n,r.f,teeth),basis:'steel',ae:side?d*r.ae/ref:d,
-   notice:'Твёрдый сплав по стали до закалки. Проверьте жёсткость и подачу СОЖ.'}
+   notice:'Твердосплавная фреза по незакалённой стали. Проверьте жёсткость установки и подачу СОЖ.'}
  }
  if(g==='carbon')return laminate(s,d,z,side)
  if(g==='nonferrous')return {basis:side?'contour':'router',ae:side?.2*d:d,
-  notice:'Твёрдый сплав. Проверьте отвод стружки и отсутствие налипания.'}
+  notice:'Твердосплавная фреза. Убедитесь, что стружка уходит и не налипает.'}
  const group=g==='plastic'?(['pc','pe','pp','pa'].includes(m)?'pliable':'solid'):
   m==='mdf'||m==='soft'?m:'hard'
  const [vc,...microns]=portal[group]
@@ -67,14 +67,14 @@ function byGroup(s,d,z,side){
   const chip=d<3.175?fz:interpolate(d,[3.175,4,6,8,10,12],
    m==='mdf'?[.056,.099,.152,.152,.274,.244]:[.028,.048,.079,.079,.142,.145])
   return {n:Math.min(18000,rpm(vc,d)),fz:chip,basis:d<3.175?'router':'wood',
-   notice:panel?'За основу взяты древесные плиты. Проверьте сколы покрытия на обрезке.':
+   notice:panel?'Режим для древесных плит. На обрезке проверьте, нет ли сколов покрытия.':
     k==='tct'?'Для ножей 1+1 считайте рабочие кромки на одной высоте.':'Острая твердосплавная кромка. Проверьте выход стружки.'}
  }
  if(g==='plastic'){
   if(m==='acp'){
    const ref=lower(d,[3,4,6]),i=[3,4,6].indexOf(ref)
    return {...fromRow(ref,d,[25000,25000,23000][i],[35,50,65][i]*60,1),basis:'acp',
-    notice:'Панель с полиэтиленовым сердечником. Проверьте обе алюминиевые обкладки.'}
+    notice:'Панель с полиэтиленом внутри. Проверьте оба слоя алюминия.'}
   }
   if(['pe','pa'].includes(m)&&k==='o'&&d>=.4&&d<=3.175){
    const ds=[.4,.6,.8,1,1.2,1.6,2,2.4,3,3.175]
@@ -86,8 +86,8 @@ function byGroup(s,d,z,side){
   const single=k==='o'||k==='down'&&z===1
   const poly=m==='pc'&&k==='o'&&d>=6
   return {n:Math.min(single?18000:20000,rpm(vc,d)),fz:poly?.004*25.4:fz,
-   basis:poly?'pc':'polymer',notice:poly?'Для поликарбоната и O-канавки вверх. Стружка должна свободно выходить.':
-    'Снимайте стружку без повторного резания. При оплавлении проверьте обдув и остроту.'}
+   basis:poly?'pc':'polymer',notice:poly?'O-фреза по поликарбонату. Стружка должна свободно выходить вверх.':
+    'Не давайте стружке снова попасть под фрезу. При оплавлении проверьте обдув и остроту.'}
  }
 
 }
@@ -102,10 +102,10 @@ function laminate(s,d,z,side){
   // GCT gives total feed at 1/8". Use rev feed throughout for burrs.
   const unit=d>=3.175?fromRow(3.175,d,22000,1200,1):{n,fz:2*fz}
   return {...(burr?{n:unit.n,f:unit.n*unit.fz}:row),basis:'fr4',
-   notice:'Ориентир для плат FR4. На толстом G10 проверьте нагрев и расслоение.'}
+   notice:'Режим для плат FR4. На толстом G10 проверьте нагрев и расслоение.'}
  }
  if(fabric&&!burr)return {n:Math.min(18000,18000*6.35/d),fz:.003*25.4*Math.min(1,d/6.35),
-  basis:'phenolic',notice:'Ориентир для фенольного ламината. Проверьте срез ткани.'}
+  basis:'phenolic',notice:'Режим для ламината на фенольной смоле. Проверьте срез ткани.'}
  const ref=lower(d,burr?[3,3.175,4.7625,6.35,9.525,12.7]:[4,5,6,8,10,12])
  // Pick a fixed comparison family, independent of the requested coating.
  // No transfer of a coated series' productivity bonus to another burr.
@@ -113,9 +113,9 @@ function laminate(s,d,z,side){
   coat:burr?'bare':'cvd',kind:burr?'burr':'down',cut:side&&!burr?'side':'slot',z:'2',rasp:'ten'})
  const {n,fz}=fromRow(ref,d,r.n,r.f,burr?1:2)
  return {...(burr?{n,f:n*fz}:{n,fz}),basis:burr?'burr':'fiber',
-  notice:fabric?'Для насечки взят ориентир по стеклопластику. Проверьте вырыв ткани.':
-   burr?'Подача на оборот по насечке для паза. Число насечек не умножает подачу.':
-    'Ориентир по двухзубой фрезе для волокон. Проверьте расслоение на пробе.'}
+  notice:fabric?'Взяты данные для насечки по стеклопластику. Проверьте, не вырывает ли фреза ткань.':
+   burr?'Для паза взята подача за оборот. Не умножайте её на число насечек.':
+    'Оценка по двухзубой фрезе для композитов. Проверьте на обрезке, не расслаивается ли край.'}
 }
 function engraving(s,d){
  const steel=s.group==='steel',hard=steel&&s.mat!=='steel'
@@ -153,7 +153,7 @@ export function baseline(s,d,z,side){
  const limit=side?null:slotCap(s,d)
  const row=k==='v'?engraving(s,d):k==='face'?surfacing(s,d,z):byGroup(s,d,z,side)
  const result={type:'estimate',oil:oils[g],ap:side?d:limit,ae:side?.25*d:d,
-  machineZ:limit,source:'Оценка · '+names[row.basis],...row}
+  machineZ:limit,source:row.basis==='router'?'По материалу и форме фрезы':'Примерный режим · '+names[row.basis],...row}
  if(side&&g==='carbon')result.ap=Math.min(result.ap,.5*d)
  if(!side){
   result.ap=Math.min(result.ap,limit)
@@ -162,7 +162,7 @@ export function baseline(s,d,z,side){
  if(k==='ball'){
   result.ap=Math.min(result.ap,.1*d)
   result.ae=.05*d
-  result.notice='Чистовая обработка. Проверьте высоту гребешка в CAM.'
+  result.notice='Чистовой рез. В CAM проверьте высоту неровностей между проходами.'
  }
  if(k==='rough'&&g!=='nonferrous'){
   if(result.vc)result.vc*=.75
@@ -173,6 +173,6 @@ export function baseline(s,d,z,side){
   s.mat==='fr4'?[.5,3.175]:s.mat==='acp'?[3,6]:g==='carbon'?[3,12.7]:
   row.basis==='pe'?[.4,3.175]:[1,12.7]
  result.outside=d<lo||d>hi||k==='v'&&result.n<3000
- if(k==='down'&&['plastic','nonferrous'].includes(g))result.notice+=' Нужен выход стружки вниз.'
+ if(k==='down'&&['plastic','nonferrous'].includes(g))result.notice+=' Стружка должна свободно выходить вниз.'
  return g==='nonferrous'?metalSpeed(s,d,z,side,result):result
 }

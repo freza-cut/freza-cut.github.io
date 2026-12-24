@@ -32,9 +32,9 @@ function tile(k,full=false){
  return `<span class="coatCrop ${k}">${src?'<img src="'+src+'" alt="" draggable="false">':icon}</span><span>${full&&k==='bare'?coats[k]:short(k)}</span>`
 }
 const matchTitle={
- preferred:'Подходит для выбранной фрезы и материала.',
- candidate:'Подходит по группе материалов.',
- conditional:'При определённых условиях.',
+ preferred:'Подходит для этой фрезы и материала.',
+ candidate:'Вариант для этой группы материалов.',
+ conditional:'Есть ограничения.',
  unknown:'',unsupported:''
 }
 export function recommendations(s){
@@ -45,11 +45,11 @@ export function recommendations(s){
   return choices.length?`<p><strong>${heading}</strong></p><div class="finishLinks">${choices.map(k=>
     `<button type="button" class="textLink" data-open="coating" data-finish="${k}" aria-haspopup="dialog">${s.coat===k?'✓ ':''}${coats[k]}</button>`).join('')}</div>`:''
  }
- return `<div class="recTitle"><strong>Покрытия под эту фрезу</strong><button type="button" data-open="coating" class="textLink">Все ›</button></div>
+ return `<div class="recTitle"><strong>Покрытия для этой фрезы</strong><button type="button" data-open="coating" class="textLink">Все ›</button></div>
  <div class="recs">${main.map(k=>`<button type="button" data-open="coating" data-finish="${k}" aria-label="Подробнее · ${coats[k]}" aria-haspopup="dialog" class="coatMini${s.coat===k?' chosen':''}">${tile(k,true)}</button>`).join('')}</div>
  ${rest.length?`<details class="extraFinishes"><summary>Ещё варианты · ${rest.length}</summary>
  ${links(rest.filter(k=>finishFit(s,k).level!=='conditional'),'По материалу и типу фрезы')}
- ${links(rest.filter(k=>finishFit(s,k).level==='conditional'),'С ограничениями. Нажмите для уточнения')}</details>`:''}`
+ ${links(rest.filter(k=>finishFit(s,k).level==='conditional'),'С ограничениями. Нажмите для подробностей')}</details>`:''}`
 }
 const norm=value=>value.normalize('NFKC').toLowerCase().replace(/[^a-zа-яё0-9]/gu,'')
 export function matchFinishes(query){
@@ -65,14 +65,14 @@ export function showCoat(r,initial,s,apply){
  const order=[...suggestions,...finishKeys.filter(k=>!suggestions.includes(k))]
  let visible=order
  const options=()=>visible.map(k=>`<option value="${k}">${coats[k]}</option>`).join('')
- r.innerHTML=`<div class="coatSearch"><input type="search" aria-label="Найти покрытие" autocomplete="off" spellcheck="false" placeholder="Маркировка, материал или фирма"><span role="status"></span></div>
+ r.innerHTML=`<div class="coatSearch"><input type="search" aria-label="Найти покрытие" autocomplete="off" spellcheck="false" placeholder="Код, материал или производитель"><span role="status"></span></div>
  <div class="field"><select aria-label="Покрытие">${options()}</select><svg><use href="#down"/></svg></div>
  <div class="finishRail">
  <button class="slideArrow" aria-label="Предыдущие покрытия"><svg><use href="#down"/></svg></button>
  <div class="finishBar" role="group" aria-label="Все варианты покрытия">${order.map(k=>`<button class="coatMini" type="button" data-item="${k}" aria-label="${coats[k]}">${tile(k)}</button>`).join('')}</div>
  <button class="slideArrow" aria-label="Следующие покрытия"><svg><use href="#down"/></svg></button></div>
  <div class="finishInfo" aria-live="polite"></div>
- <small class="finishNote">На фото пример покрытия. Форма фрезы может отличаться. Сверьте маркировку.</small>
+ <small class="finishNote">Форма фрезы на фото может отличаться. Сверьте маркировку.</small>
  ${apply?'<button type="button" class="confirmCoat"></button>':''}`
  const select=r.querySelector('select'), rail=r.querySelector('.finishBar'), [back,forth]=r.querySelectorAll('.slideArrow')
  const search=r.querySelector('.coatSearch input')
@@ -98,7 +98,7 @@ export function showCoat(r,initial,s,apply){
   const useCase=info?.examples||(k==='other'?'Другая маркировка на упаковке':'Покрытие неизвестно')
   const fit=finishFit(s,k)
   const match=[matchTitle[fit.level],fit.note].filter(Boolean).join(' ')
-  r.querySelector('.finishNote').textContent=pic?'На фото пример покрытия. Форма фрезы может отличаться. Сверьте маркировку.':'Сверьте маркировку и артикул. У разных серий с похожим покрытием режимы могут отличаться.'
+  r.querySelector('.finishNote').textContent=pic?'Форма фрезы на фото может отличаться. Сверьте маркировку.':'Сверьте маркировку и артикул. Даже при похожем покрытии режимы могут различаться.'
   r.querySelector('.finishInfo').innerHTML=`
    ${pic?'<div class="coatingPhoto '+k+'"><img src="'+pic+'" alt="Пример фрезы · '+coats[k]+'"></div>':info?'<div class="coatingPhoto coatBadge"><span>'+info.code+'</span></div>':''}
    <div class="caption"><strong>${useCase}</strong>
@@ -108,7 +108,7 @@ export function showCoat(r,initial,s,apply){
    const use=r.querySelector('.confirmCoat')
    use.hidden=!info
    use.disabled=k===s.coat
-   use.textContent=(use.disabled?'Уже выбрано':'Моя фреза')+' · '+coats[k]
+   use.textContent=(use.disabled?'Уже выбрано':'Выбрать')+' · '+coats[k]
    use.onclick=()=>{r.closest('dialog').close();apply(k)}
   }
   requestAnimationFrame(()=>{

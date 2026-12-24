@@ -6,29 +6,29 @@ const set=(id,value)=>$(id).textContent=value
 const fmt=(x,p=6)=>x.toLocaleString('ru-RU',{maximumFractionDigits:x>0&&x<10**(-p)?12:p}).replace(/\u00a0/g,'\u202f')
 const val=id=>readLength($(id).value)
 const range=([lo,hi])=>lo===hi?fmt(lo):fmt(lo)+'–'+fmt(hi)
-const groupTip='Найдите группу материала в таблице VDI 3323 для вашей марки и состояния заготовки. Если группы нет или она неизвестна, выберите «Паспорт сверла».'
-const cobaltTip='Данные для HSS-E серии 811505 с канавками типа Worm Pattern. Для другого исполнения проверьте паспорт.'
+const groupTip='В таблице VDI 3323 найдите группу по марке и состоянию материала. Если не знаете группу, выберите «Паспорт сверла».'
+const cobaltTip='Для HSS-E серии 811505 с канавками Worm Pattern. Для других свёрл сверьте режим с паспортом.'
 function sourceLine(ref){
  if(ref.needsGroup)return 'Уточните группу VDI.'
- const source=ref.extended?'Доп. справочник · VDI '+ref.extra[0]:'Основной справочник'
- if(ref.interpolated)return `${source}. Оценка по Ø ${fmt(ref.span[0])} и ${fmt(ref.span[1])} мм.`
+ const source=ref.extended?'Таблица A262 · VDI '+ref.extra[0]:'Основной справочник'
+ if(ref.interpolated)return `${source}. Расчёт по двум размерам Ø ${fmt(ref.span[0])} и ${fmt(ref.span[1])} мм.`
  return `${source} · Ø ${range(ref.span)} мм.`
 }
 function explainSelection(ref){
  const [lo,hi]=ref.span
- const bounds=ref.interpolated?'Подача оценена по двум диаметрам — '+fmt(lo)+' и '+fmt(hi)+' мм. ':''
- if(ref.extended)return (ref.row?'Свыше Ø '+fmt(ref.primaryMax)+' мм используется другая серия свёрл. ':'')+bounds+'VDI '+ref.extra[0]+'. Взята нижняя граница '+range([ref.fn,ref.upper])+' мм/об.'
+ const bounds=ref.interpolated?'Подача рассчитана по соседним диаметрам '+fmt(lo)+' и '+fmt(hi)+' мм. ':''
+ if(ref.extended)return (ref.row?'Свыше Ø '+fmt(ref.primaryMax)+' мм данные взяты для другой серии свёрл. ':'')+bounds+'VDI '+ref.extra[0]+'. Выбрана минимальная подача из диапазона '+range([ref.fn,ref.upper])+' мм/об.'
  if(ref.interpolated)return bounds
- if(lo===hi)return 'Для этого диаметра взята отдельная строка таблицы.'
- return 'Для Ø '+range(ref.span)+' мм скорость резания и подача за оборот одинаковы. Обороты и подача по Z зависят от точного диаметра.'
+ if(lo===hi)return 'Для этого диаметра есть строка в таблице.'
+ return 'Для Ø '+range(ref.span)+' мм скорость резания и подача за оборот постоянны. Обороты и подача по Z зависят от диаметра.'
 }
 function showDrillSource(tool,mat,c,ref){
  const {manual,mode}=c
  set('drillTitle',manual?'Паспортные данные':'Справочник сверления')
  if(manual){
   $('drillData').innerHTML=`<strong>${drills[tool].name}</strong>
-  <p>Возьмите два значения из одной строки паспорта для вашего материала, диаметра и глубины отверстия.</p>
-  <p>${mode==='vc'?'Скорость резания в м/мин и подачу за оборот в мм/об.':mode==='rpm'?'Обороты в об/мин и подачу в мм/об.':'Обороты в об/мин и соответствующую подачу в мм/мин.'}</p>
+  <p>Найдите строку для вашего материала, диаметра и глубины отверстия. Оба значения берите из неё.</p>
+  <p>${mode==='vc'?'Скорость резания в м/мин и подачу за оборот в мм/об.':mode==='rpm'?'Обороты в об/мин и подачу в мм/об.':'Обороты в об/мин и подачу в мм/мин.'}</p>
   <p>Если в паспорте указаны другие единицы, измените формат в разделе «Паспорт сверла».</p>`
   return
  }
@@ -39,12 +39,12 @@ function showDrillSource(tool,mat,c,ref){
  const {row,extra,primaryMax,extended,index,interpolated}=ref
  const table=(title,desc,rows,active)=>`<h3>${title}</h3><p>${desc}</p>
  <table><thead><tr><th>Диаметр, мм</th><th>Подача, мм/об</th></tr></thead><tbody>${rows.map(([diam,f],i)=>`<tr class="${active&&(i===index||(interpolated&&i===index-1))?'selected':''}"><td>${diam}</td><td>${f}</td></tr>`).join('')}</tbody></table>`
- const basic=row?table('Основной справочник',`${tool==='cobalt'?cobaltTip+' ':''}Скорость резания ${row[0]} м/мин (${row[1]}–${row[2]} м/мин).`+(mat==='al'?' Для Д16 использована группа алюминиевых сплавов с Si менее 12 %.':''),row[3].map((v,i)=>[range(sizes[i]),fmt(v/1000)]),!extended):''
- const supplemental=extra&&(!ref.groups||extended)?table('Дополнительный справочник · А262',`Группа VDI ${extra[0]} · ${extra[1]} м/мин. ${row?'Используется для диаметров больше '+fmt(primaryMax)+' мм.':''} Для расчёта выбрана нижняя граница подачи.`,extra[2].map((pair,i)=>[fmt(points[i]),range(pair.map(x=>x/1000))]),extended):''
+ const basic=row?table('Основной справочник',`${tool==='cobalt'?cobaltTip+' ':''}Скорость резания ${row[0]} м/мин (${row[1]}–${row[2]} м/мин).`+(mat==='al'?' Для Д16 взяты данные по сплавам с содержанием кремния менее 12 %.':''),row[3].map((v,i)=>[range(sizes[i]),fmt(v/1000)]),!extended):''
+ const supplemental=extra&&(!ref.groups||extended)?table('Дополнительный справочник · А262',`Группа VDI ${extra[0]} · ${extra[1]} м/мин. ${row?'Используется для диаметров больше '+fmt(primaryMax)+' мм.':''} Выбрана минимальная подача из диапазона.`,extra[2].map((pair,i)=>[fmt(points[i]),range(pair.map(x=>x/1000))]),extended):''
  $('drillData').innerHTML=`<strong>${drills[tool].name} · ${stock[mat].replaceAll('<','&lt;')}</strong>
- ${c.error?'':`<p>${sourceLine(ref)} ${ref.interpolated?'Подача рассчитана линейно между выделенными строками.':''}</p>`}
+ ${c.error?'':`<p>${sourceLine(ref)} ${ref.interpolated?'Подача рассчитана по двум выделенным строкам с учётом диаметра.':''}</p>`}
  ${extended?supplemental+basic:basic+supplemental}
- <p>Справочные значения зависят от исполнения сверла и условий обработки. Если есть паспорт вашего сверла, используйте его данные.</p>`
+ <p>Режим зависит от сверла и условий обработки. Если у вас есть паспорт сверла, используйте его данные.</p>`
 }
 function math(c){
  const {error,n,d,vc,vf,fn,actual,ideal,mode,manual,ref}=c
@@ -52,15 +52,15 @@ function math(c){
  const feed='V<sub>f</sub> = f<sub>n</sub> × n'
  const fromRpm=manual&&mode!=='vc'
  const fromFeed=manual&&mode==='feed'
- $('steps').innerHTML=error?'<div class="invalid">Заполните параметры сверления для подстановки чисел.</div>'+block('Обороты','',fromRpm?'n — из паспорта':speed,'')+block('Подача по Z','',feed,''):
+ $('steps').innerHTML=error?'<div class="invalid">Введите параметры сверления, чтобы увидеть расчёт.</div>'+block('Обороты','',fromRpm?'n — из паспорта':speed,'')+block('Подача по Z','',feed,''):
  `<div class="calcMode"><b>Сверление · Ø ${fmt(d)} мм</b><span>${manual?'Паспорт сверла':sourceLine(ref)}</span></div>`+
- (fromRpm&&c.limited?block('Обороты из паспорта',unit(fmt(c.target),'об/мин'),'n = '+fmt(c.target),'Исходное значение до ограничения'):fromRpm?block('Скорость резания',unit(fmt(actual,3),'м/мин'),'V<sub>c</sub> = '+fraction('π × D × n','1000'),fraction('π × '+fmt(d)+' × '+fmt(n),'1000')+' ≈ '+fmt(actual,3)):
+ (fromRpm&&c.limited?block('Обороты из паспорта',unit(fmt(c.target),'об/мин'),'n = '+fmt(c.target),'До ограничения оборотов'):fromRpm?block('Скорость резания',unit(fmt(actual,3),'м/мин'),'V<sub>c</sub> = '+fraction('π × D × n','1000'),fraction('π × '+fmt(d)+' × '+fmt(n),'1000')+' ≈ '+fmt(actual,3)):
  block(c.limited?'Расчётные обороты':'Обороты шпинделя',unit(fmt(c.target),'об/мин'),speed,fraction(fmt(vc)+' × 1000','π × '+fmt(d))+' ≈ '+fmt(ideal,2)))+
- (c.zLimited?block('Предел подачи Z',unit(fmt(n),'об/мин'),'n ≤ '+fraction('Предел Z','f<sub>n</sub>'),fraction(fmt(c.maxFeedZ),fmt(fn))+' → '+fmt(n)+' об/мин · '+fmt(actual,3)+' м/мин'):c.limited?limitBlock(c):'')+
+ (c.zLimited?block('Обороты при ограничении подачи Z',unit(fmt(n),'об/мин'),'n ≤ '+fraction('Предел Z','f<sub>n</sub>'),fraction(fmt(c.maxFeedZ),fmt(fn))+' → '+fmt(n)+' об/мин · '+fmt(actual,3)+' м/мин'):c.limited?limitBlock(c):'')+
  (fromFeed?block('Подача за оборот',unit(fmt(fn),'мм/об'),'f<sub>n</sub> = '+fraction('V<sub>f</sub>','n'),fraction(fmt(c.rate),fmt(c.rated))+' ≈ '+fmt(fn)):
- block('Подача за оборот',unit(fmt(fn),'мм/об'),'f<sub>n</sub> = '+fmt(fn),manual?'Из паспорта сверла':sourceLine(ref)+(ref.extended?' Использована нижняя граница подачи.':'')))+
+ block('Подача за оборот',unit(fmt(fn),'мм/об'),'f<sub>n</sub> = '+fmt(fn),manual?'Из паспорта сверла':sourceLine(ref)+(ref.extended?' Выбрана минимальная подача из диапазона.':'')))+
  block('Подача по Z',unit(fmt(vf,3),'мм/мин'),feed,fmt(fn)+' × '+fmt(n)+' ≈ '+fmt(vf,3))+
- `<div class="calcFoot">Для подачи используем ${c.zLimited?'обороты с учётом предела Z':c.limited?'предел шпинделя':fromRpm?'обороты из паспорта':'округлённые до целого обороты'}. Подача задана за полный оборот сверла. Число кромок в формулу не входит.</div>`
+ `<div class="calcFoot">Для подачи используем ${c.zLimited?'обороты с учётом предела Z':c.limited?'предел шпинделя':fromRpm?'обороты из паспорта':'округлённые до целого обороты'}. Подача уже задана на оборот. Умножать её на число кромок не нужно.</div>`
 }
 function initDrill(update){
  for(const [id,t] of Object.entries(drills))$('tool').add(new Option(t.name,id))
@@ -72,12 +72,12 @@ function initDrill(update){
  <div class="pair cutting">
  <div><label for="drillMinRpm">Мин. обороты</label><div class="field"><input id="drillMinRpm" inputmode="numeric" maxlength="12" autocomplete="off" aria-describedby="drillError"><span>об/мин</span></div></div>
  <div><label for="drillMaxFeedZ">Макс. подача Z</label><div class="field"><input id="drillMaxFeedZ" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="drillError"><span>мм/мин</span></div></div>
- </div><p class="subline">Поля необязательны. Для оси Z укажите предел рабочей подачи при сверлении.</p></div>`
+ </div><p class="subline">Поля необязательны. По Z укажите наибольшую рабочую подачу при сверлении.</p></div>`
  $('drillInputs').prepend(limits)
  const geo=document.createElement('details')
  geo.className='optional'
- const fields={thickness:'Толщина детали',point:'Полный угол вершины',exit:'Выход полной кромки',flute:'Рабочая длина от вершины',reach:'Вылет до патрона'}
- geo.innerHTML='<summary>Сквозное отверстие · ход по Z</summary><div class="stack"><p class="subline">Только для конической вершины. Введите толщину и угол по чертежу сверла. Дополнительный выход по умолчанию 0 мм. Остальные поля необязательны.</p>'+Object.entries(fields).map(([k,t])=>'<div><label for="hole-'+k+'">'+t+'</label><div class="field"><input id="hole-'+k+'" inputmode="decimal" autocomplete="off" maxlength="12"><span>'+(k==='point'?'°':'мм')+'</span></div></div>').join('')+'<button type="button" class="textLink" id="clearHole">Убрать расчёт хода</button></div>'
+ const fields={thickness:'Толщина детали',point:'Угол при вершине',exit:'Выход кромки за деталь',flute:'Длина канавок от вершины',reach:'Вылет до патрона'}
+ geo.innerHTML='<summary>Сквозное отверстие · ход по Z</summary><div class="stack"><p class="subline">Для конической вершины укажите толщину детали и полный угол по чертежу сверла. Выход — запас хода после выхода сверла на полный диаметр. По умолчанию 0 мм. Остальные поля необязательны.</p>'+Object.entries(fields).map(([k,t])=>'<div><label for="hole-'+k+'">'+t+'</label><div class="field"><input id="hole-'+k+'" inputmode="decimal" autocomplete="off" maxlength="12"><span>'+(k==='point'?'°':'мм')+'</span></div></div>').join('')+'<button type="button" class="textLink" id="clearHole">Убрать расчёт хода</button></div>'
  $('drillInputs').append(geo)
  function clearHole(){for(const k in fields)$('hole-'+k).value='';geo.open=false}
  $('clearHole').onclick=()=>{clearHole();update()}
@@ -110,7 +110,7 @@ function initDrill(update){
    saved=clear?'':current
    update()
    if(clear)set('saveStatus','Паспорт удалён из браузера. Значения остались в полях.')
-  }catch{set('saveStatus','Хранение в этом браузере недоступно. Расчёт работает без сохранения.')}
+  }catch{set('saveStatus','Браузер не сохранил данные. Расчёт работает.')}
  }
  $('saveBit').onclick=()=>persist(false)
  $('forgetBit').onclick=()=>persist(true)
@@ -146,7 +146,7 @@ function initDrill(update){
   set('bitRange',ref?'Справочник Ø '+range([ref.min,ref.max])+' мм':'По паспорту')
   $('drillNotice').hidden=!unavailable
   set('drillNotice',!unavailable?'':(ref?'Для Ø '+fmt(d)+' мм нет строки в справочнике.':!drills[tool].rows?'Для этого типа сверла нужны данные производителя.':'Для этого сверла и материала нет справочных значений.')+' Введите данные из паспорта ниже.')
-  if(unavailable&&mat==='alloys'&&ref&&d>ref.max&&d<=30)set('drillNotice','Для этого диаметра уточните материал. Выберите деформируемый или литейный алюминий, если знаете группу сплава, либо введите данные из паспорта.')
+  if(unavailable&&mat==='alloys'&&ref&&d>ref.max&&d<=30)set('drillNotice','Уточните тип алюминия — деформируемый или литейный. Если тип неизвестен, введите данные из паспорта.')
   const name=stock[mat]||$('otherStock').value.trim()
   const key='drill.passport.1.'+JSON.stringify([tool,mat,name.toLowerCase(),d])
   if(key!==activeKey||lastManual!==manual){
@@ -176,16 +176,16 @@ function initDrill(update){
   const hole=drillGeometry(d,Object.fromEntries(Object.keys(fields).map(k=>[k,val('hole-'+k)])))
   if(hole.error){c.error=hole.error;geo.open=true}
   if(c.error)c.limited=false
-  const path=hole.travel&&!c.error?'Ход вершины от поверхности '+fmt(hole.travel)+' мм. Высота конуса '+fmt(hole.tip)+' мм. Проверьте длину канавок, отвод стружки и свободное место в подложке.':''
+  const path=hole.travel&&!c.error?'Ход кончика сверла от поверхности — '+fmt(hole.travel)+' мм. Высота конуса '+fmt(hole.tip)+' мм. Проверьте длину канавок, отвод стружки и свободное место в подложке.':''
   geo.querySelector('summary').textContent='Сквозное отверстие · ход по Z'+(path?' · '+fmt(hole.travel)+' мм':'')
-  $('drillRefs').textContent=['steel','low','inox','iron','nodular'].includes(mat)?'Для сверления '+(['iron','nodular'].includes(mat)?'чугуна':'стали')+' подходит покрытие OPTURA (TiAlN). Уточните серию сверла. Само покрытие не повышает расчётные обороты.':''
+  $('drillRefs').textContent=['steel','low','inox','iron','nodular'].includes(mat)?'Для сверления '+(['iron','nodular'].includes(mat)?'чугуна':'стали')+' подходит покрытие OPTURA (TiAlN). Сверьте серию сверла. Покрытие само по себе не повышает обороты.':''
   set('holePath',c.outsideRange?'':path)
   c.drilling=true
   const {n,fn,vf,actual,error}=c
   const pending=!manual&&ref.needsGroup
   const warning=error?'':c.outsideRange?'Скорость '+fmt(actual,3)+' м/мин вне диапазона '+range([ref.row[1],ref.row[2]])+' м/мин. Выберите другой режим по паспорту.':
-   c.limited&&(manual||ref.extended)?'Скорость после ограничения — '+fmt(actual,3)+' м/мин. Допустимый диапазон неизвестен. Сверьте скорость с паспортом сверла.':''
-  const tip=manual?'':ref.extended?'A262 — отдельная карта. Сверьте исполнение, группу и охлаждение.':tool==='cobalt'?cobaltTip:'Групповая оценка для HSS. Сверьте марку, серию сверла и охлаждение.'
+   c.limited&&(manual||ref.extended)?'Скорость после ограничения — '+fmt(actual,3)+' м/мин. Проверьте по паспорту, допустима ли эта скорость.':''
+  const tip=manual?'':ref.extended?'Данные из таблицы A262. Проверьте тип сверла, группу материала и охлаждение.':tool==='cobalt'?cobaltTip:'Расчёт для свёрл HSS. Проверьте марку материала, серию сверла и охлаждение.'
   if(warning){
    $('drillNotice').hidden=false
    set('drillNotice',warning)
@@ -197,7 +197,7 @@ function initDrill(update){
    $('saveBit').disabled=!!error||saved===current
    $('forgetBit').hidden=!saved
    set('saveBit',saved===current?'Паспорт сохранён':saved?'Обновить паспорт':'Сохранить паспорт')
-   set('saveStatus',saved===current?'Сохранено для '+name+' · Ø '+fmt(d)+' мм. Сверьте серию сверла и глубину отверстия.':saved?'Есть сохранённый паспорт. Сверьте серию сверла и глубину отверстия.':'Один паспорт на тип, диаметр и материал в этом браузере.')
+   set('saveStatus',saved===current?'Сохранено для '+name+' · Ø '+fmt(d)+' мм. Сверьте серию сверла и глубину отверстия.':saved?'Есть сохранённый паспорт. Сверьте серию сверла и глубину отверстия.':'Браузер запомнит один режим для этого типа сверла, диаметра и материала.')
   }else{
    set('autoVc',error?'—':fmt(c.vc))
    set('autoFn',error?'—':fmt(fn))
@@ -209,8 +209,8 @@ function initDrill(update){
   set('rpmHeading','Обороты шпинделя')
   set('rpm',error||c.outsideRange?'—':fmt(n))
   set('vf',error||c.outsideRange?'—':fmt(vf,3))
-  const origin=manual?'Ручной ввод':ref.interpolated?'Оценка подачи':ref.extended?'Оценка A262':tool==='cobalt'?'811505':'Оценка HSS'
-  set('limits',error?(!(d>0)?'Введите диаметр':pending?'Уточните группу VDI':empty?'Нужны данные сверла':'Проверьте параметры'):c.outsideRange?'Вне диапазона · не для запуска':'Ø '+fmt(d)+' мм · '+origin)
+  const origin=manual?'Ручной ввод':ref.interpolated?'Подача по соседним диаметрам':ref.extended?'Таблица A262':tool==='cobalt'?'Серия 811505':'Таблица HSS'
+  set('limits',error?(!(d>0)?'Введите диаметр':pending?'Уточните группу VDI':empty?'Нужны данные сверла':'Проверьте параметры'):c.outsideRange?'Вне диапазона · не запускайте станок':'Ø '+fmt(d)+' мм · '+origin)
   set('drillDetailTitle',error?'Данные для расчёта':manual?'Параметры сверления':'Расчёт оборотов и подачи')
   $('feedMath').hidden=!!error
   $('feedMath').innerHTML=error?'':[
@@ -223,7 +223,7 @@ function initDrill(update){
    [rate?'Подача за оборот':'Подача по Z',rate?fmt(c.rate)+' / '+fmt(c.rated):fmt(n)+' × '+fmt(fn),rate?fmt(fn)+' мм/об':fmt(vf,3)+' мм/мин']
    ])
   ].map(([label,expr,value])=>`<div><span>${label}</span><b>${value}</b><small>${expr}</small></div>`).join('')
-  set('drillResult',warning||(pending?'Выберите группу VDI для этой заготовки.':error?(!(d>0)?'Введите диаметр в миллиметрах.':empty?'Возьмите два значения из одной строки паспорта для вашего диаметра и материала.':error):manual?'В программе с подачей в мм/мин используйте значение «Подача по Z».':ref.extended?'Использована группа материала VDI '+ref.extra[0]+'. Проверьте её и режим по паспорту сверла.':'Перед работой сверьте справочные значения с паспортом сверла.'))
+  set('drillResult',warning||(pending?'Выберите группу VDI для этой заготовки.':error?(!(d>0)?'Введите диаметр в миллиметрах.':empty?'Возьмите два значения из одной строки паспорта для вашего диаметра и материала.':error):manual?'В программе с подачей в мм/мин используйте значение «Подача по Z».':ref.extended?'Группа материала по VDI — '+ref.extra[0]+'. Проверьте её и режим по паспорту сверла.':'Перед работой сверьте режим с паспортом сверла.'))
   showDrillSource(tool,mat,c,ref)
   math(c)
   if(c.outsideRange){
@@ -233,7 +233,7 @@ function initDrill(update){
   }
   if(path&&!c.outsideRange)$('steps').insertAdjacentHTML('beforeend',block('Ход вершины',unit(fmt(hole.travel),'мм'),'H = толщина + D / (2 × tg(α/2)) + выход',path))
   return {inputs:{...c,drilling:true},report:!canCopyDrill(c)?'':[
-   'Сверление · '+drills[tool].name+' · Ø '+fmt(d)+' мм',name,manual?origin:sourceLine(ref)+(ref.extended?' Нижняя граница подачи.':''),
+   'Сверление · '+drills[tool].name+' · Ø '+fmt(d)+' мм',name,manual?origin:sourceLine(ref)+(ref.extended?' Минимальная подача из диапазона.':''),
    ...[tip,warning,path].filter(Boolean),
    'Исходная скорость резания ≈ '+fmt(c.vc,3)+' м/мин · подача за оборот ≈ '+fmt(fn)+' мм/об',
    'Обороты шпинделя = '+fmt(n)+' об/мин',

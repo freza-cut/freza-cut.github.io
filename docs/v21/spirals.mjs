@@ -58,14 +58,14 @@ export function spiralRow(s,d,z) {
     const i=panel?3:1
     return {n:18000,f:mmPerMinute(row[i]),ap:d,ratio:row[i+1]/row[i],
       source:'Компрессионная Z3 · '+material,
-      notice:'Только для цельнотвердосплавной серии Z3 с nACo. Сверьте параметры вашей фрезы и высоту перехода.'}
+      notice:'Только для цельнотвердосплавной фрезы с тремя зубьями и nACo. Сверьте параметры фрезы и высоту стыка спиралей.'}
   }
   if (s.kind === 'compression' && z === 2) {
     const row = compression.find(([sizes]) => sizes.includes(d))
     if (!row) return null
     return {n:18000, f:mmPerMinute(row[panel ? 2 : 1]), ap:d, ratio:0.5,
       source:'Компрессионная Z2 · ' + material,
-      notice:'Сверьте покрытие nACo и высоту перехода между спиралями у своей цельнотвердосплавной фрезы.'}
+      notice:'Цельнотвердосплавная фреза с nACo. Сверьте покрытие и высоту стыка спиралей.'}
   }
   if (!['up','down'].includes(s.kind)) return null
   const matches = ([size,teeth,dir]) => d === size && z === teeth && (dir === 'both' || dir === s.kind)
@@ -78,6 +78,6 @@ export function spiralRow(s,d,z) {
   return {n:18000, f, ap:d, ratio:row[i+1] / row[i],
     source:'Спираль ' + dir + ' Z' + z + ' · ' + material,
     notice:d < 2.4
-      ? 'Для тонкой твердосплавной серии с nACo проверьте биение из-за риска поломки.'
-      : 'Перед пробой сверьте режим с паспортом своей фрезы — расчёт дан для цельнотвердосплавной серии с nACo.'}
+      ? 'Проверьте биение. Тонкая твердосплавная фреза с nACo может сломаться.'
+      : 'Режим для цельнотвердосплавной фрезы с nACo. Перед пробой сверьте его с паспортом фрезы.'}
 }

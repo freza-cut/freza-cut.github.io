@@ -11,9 +11,9 @@ export function validateChoice(s,sets,tools){
  const plan={}
  setTask(plan,s.task)
  if(plan.cut!==s.cut||special(s)&&plan.path!==s.path)return 'Выберите операцию заново. Тип реза и задача не совпадают.'
- if(s.kind==='burr'&&s.rasp==='core'&&!['cfrp','gfrp'].includes(s.mat))return 'Эта карта рассчитана на сплошной ламинат CFRP или GFRP.'
+ if(s.kind==='burr'&&s.rasp==='core'&&!['cfrp','gfrp'].includes(s.mat))return 'Этот режим подходит для сплошного листа угле- или стеклопластика.'
  if(s.kind==='burr'&&!['ten','core','test','plain','other'].includes(s.rasp))return 'Укажите тип насечки.'
- if(s.kind==='tct'&&readLength(s.z)!==1)return 'Для ножей 1+1 укажите одну эффективную кромку на каждом уровне.'
+ if(s.kind==='tct'&&readLength(s.z)!==1)return 'Для ножей 1+1 укажите 1 рабочую кромку на каждом уровне.'
  return ''
 }
 export function evidence(s,c){
@@ -38,7 +38,7 @@ export function evidence(s,c){
  if(toolRow(s))return {id:s.kind==='straight'?'straight':name.includes('RC-')?'insert':'idc'}
  if(name.startsWith('Группа'))return {id:'step',estimate:true}
  if(p.n)return {id:'esa',label:name,coat:s.coat==='dlc'?'dlc':'bare'}
- return {blocked:'Нет проверенной строки. Введите свой режим.'}
+ return {blocked:'Для этого сочетания выберите «Свой режим».'}
 }
 export function review(s,c){
  if(c.invalid)return c
@@ -46,38 +46,38 @@ export function review(s,c){
  c.ref=ref
  const {warning,fit}=coating(s)
  if(fit?.level==='conditional'&&fit.note)c.notes.unshift(fit.note)
- if(!c.manual&&s.group==='steel')c.notes.unshift('Режим для стали до закалки. Для закалённой детали нужны данные по фактической твёрдости.')
+ if(!c.manual&&s.group==='steel')c.notes.unshift('Режим для стали до закалки. После закалки подбирайте режим по твёрдости.')
  if(warning)(c.manual?c.notes:c.issues).push(warning)
  if(ref?.blocked)return {invalid:true,issues:[ref.blocked],notes:[],d:c.d,z:c.z,side:c.side}
- if(ref&&!ref.label&&c.limited&&!ref.estimate)c.notes.unshift('Обороты и подача пересчитаны. Сверьте новую пару с производителем.')
+ if(ref&&!ref.label&&c.limited&&!ref.estimate)c.notes.unshift('Обороты и подача изменились. Сверьте их с паспортом фрезы.')
  if(ref?.label){
-  if(s.coat!=='unknown'&&s.coat!==ref.coat)c.issues.push('Покрытие отличается от карты этой фрезы.')
-  if(c.limited)c.notes.unshift('Обороты изменены ограничителем. Пересчёт сохраняет подачу за оборот, но выходит за исходную пару таблицы.')
+  if(s.coat!=='unknown'&&s.coat!==ref.coat)c.issues.push('В таблице для этой фрезы указано другое покрытие.')
+  if(c.limited)c.notes.unshift('Обороты и минутная подача ниже табличных. Подача за оборот сохранена.')
  }
- if(p.outside)c.notes.unshift('Диаметр вне диапазона таблицы. Это экстраполяция. До реза сверьте режим с паспортом фрезы.')
+ if(p.outside)c.notes.unshift('Размер вне диапазона таблицы. Сверьте примерный режим с паспортом фрезы.')
  if(p.type==='estimate'&&s.kind!=='face'&&c.z>6)c.notes.unshift('Более шести зубьев. Проверьте нагрузку на станок, объём канавок и отвод стружки.')
- if(ref?.estimate)c.notes.push('Оценка по группе. Меняйте нагрузку только по результатам пробы и данным своей фрезы.')
+ if(ref?.estimate)c.notes.push('Режим примерный. Перед изменением нагрузки сделайте пробный рез и сверьтесь с паспортом фрезы.')
  if(ref&&(!s.catalog||p.adjusted||c.limited))ref.estimate=true
  if(s.group==='carbon'){
-  c.notes.unshift('Проверьте раскладку слоёв и направление волокон на обеих сторонах. Пройдите пробный контур вдоль и поперёк волокон. При расслоении или нагреве остановитесь.')
+  c.notes.unshift('Проверьте слои и направление волокон с обеих сторон. Сделайте пробный рез вдоль и поперёк волокон. При расслоении или нагреве остановитесь.')
   if(s.machine==='light'&&(!s.min||!s.feedMax||!s.length||!s.reach||!s.toolMax))c.notes.unshift('Лёгкий портал. Уточните пределы станка, вылет и жёсткость. Нужны защита электрики и вытяжка для этой пыли.')
-  if(ref?.id==='kor')c.notes.unshift('Для этой серии рекомендуют мокрую обработку под давлением с очищенной водой. Сухой рез с вытяжкой требует отдельного допуска.')
+  if(ref?.id==='kor')c.notes.unshift('Для этой серии рекомендуют очищенную воду под давлением. Для сухого реза нужны вытяжка и разрешение производителя.')
  }
- if((s.kind==='down'||s.kind==='burr'&&s.rasp==='core')&&s.path==='blind'&&!c.side)c.issues.push('В глухом пазу стружке некуда выходить вниз. Выберите отвод вверх или специальную технологию с проверенным удалением стружки.')
+ if((s.kind==='down'||s.kind==='burr'&&s.rasp==='core')&&s.path==='blind'&&!c.side)c.issues.push('В глухом пазу стружка не выходит вниз. Выберите отвод вверх или другой проверенный способ удаления стружки.')
 
  if(s.kind==='v')c.notes.push('Скорость приведена по внешней кромке на последнем проходе. У вершины и на первых проходах она ниже.')
  if(s.kind==='ball'&&c.dz){
   const h=Math.min(c.dz,c.d/2)
   c.effective=2*Math.sqrt(h*(c.d-h))
-  if(c.ae>=c.effective)c.issues.push('Шаг строк слишком велик для контакта сферы на плоскости. Проверьте траекторию в CAM.')
+  if(c.ae>=c.effective)c.issues.push('Дорожки слишком далеко друг от друга. Уменьшите шаг и проверьте траекторию в CAM.')
   c.localSpeed=c.effective*Math.PI*c.n/1000
-  c.notes.unshift('Расчёт Dэфф для сферы предполагает плоское дно, ось перпендикулярна поверхности. На рельефе контакт меняется, шаг строк не равен ширине контакта.')
+  c.notes.unshift('Рабочий диаметр рассчитан для плоского дна и вертикальной фрезы. На рельефе ширина контакта меняется и может отличаться от шага дорожек.')
  }
- if(s.kind==='face'||s.kind==='radius')c.notes.unshift('Скорость номинальная. При неполном контакте проверьте рабочий диаметр по чертежу инструмента.')
+ if(s.kind==='face'||s.kind==='radius')c.notes.unshift('Скорость рассчитана по полному диаметру. При частичном контакте уточните рабочий диаметр по чертежу.')
  if(s.entry==='axial'&&['face','tct','v','vf','down','compression'].includes(s.kind))c.issues.push('Для этой формы вертикальный вход не рассчитывается. Проверьте возможность входа с края.')
  if(s.entry==='ramp'&&(!(c.run>0)||!Number.isFinite(c.run)||c.run>1e7||c.run<1e-6))c.issues.push('Проверьте угол и длину наклонного входа.')
- if(s.entry==='ramp'&&c.limited&&p.ratio&&!s.ramp)c.issues.push('После ограничения оборотов укажите подачу рампы для новых оборотов.')
- if(c.entryF&&c.entryF<.001)c.issues.push('Слишком малая подача входа. Проверьте единицы.')
- if(c.depth&&c.depth>c.d&&['comp','metric','inch','straight','zrn','poly','nano','bare'].includes(ref?.id))c.notes.unshift('Общая глубина больше D. Для глубокого паза могут потребоваться поправки. Проверьте фактическое зацепление и отвод стружки.')
+ if(s.entry==='ramp'&&c.limited&&p.ratio&&!s.ramp)c.issues.push('Обороты снизились. Укажите подачу для наклонного входа при новых оборотах.')
+ if(c.entryF&&c.entryF<.001)c.issues.push('Подача при врезании слишком мала. Проверьте единицы.')
+ if(c.depth&&c.depth>c.d&&['comp','metric','inch','straight','zrn','poly','nano','bare'].includes(ref?.id))c.notes.unshift('Паз глубже диаметра фрезы. Проверьте, какая часть кромки режет за проход и как выходит стружка. При необходимости скорректируйте режим.')
  return c
 }

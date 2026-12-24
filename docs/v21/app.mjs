@@ -60,7 +60,7 @@ function draw(side,kind,groove){
   ${ball?`<path d="M27 88Q52 109 82 88Q112 109 142 88Q172 109 202 88Q224 106 246 88V146H27Z" fill="url(#slab)" stroke="#aab1ba"/>
    <path d="M82 88Q112 109 142 88Q172 109 202 88" stroke="#f26322" stroke-width="3" fill="none"/>
    <g stroke="#41464c" fill="none"><path d="M112 29V106M172 29V106" stroke-dasharray="4 3"/><path d="M113 35H171" marker-start="url(#dim)" marker-end="url(#dim)"/></g>
-   <text x="142" y="23" text-anchor="middle" font-size="14">Шаг строк</text>`:`
+   <text x="142" y="23" text-anchor="middle" font-size="14">Шаг дорожек</text>`:`
    <path d="M40 60H${x}L${142-t} ${b}H${142+t}L${y} 60H244V146H40Z" fill="url(#slab)" stroke="#aab1ba"/>
    <path d="M${x} 60L${142-t} ${b}H${142+t}L${y} 60" fill="none" stroke="#f26322" stroke-width="3"/>
    <g stroke="#41464c" fill="none"><path d="M${x} 54V22M${y} 54V22M40 60H15M${142-t} ${b}H15" stroke-dasharray="4 3"/>
@@ -116,10 +116,10 @@ function update(){
   const source=round(c.target)===round(c.n)?fmt(c.target,0,3):round(c.target)
   const line=original+' '+source+' → '+round(c.n)+' об/мин'
   const keep=drilling||c.fz===null?'Подача за оборот сохранена.':'Подача на зуб сохранена.'
-  const speed='Скорость резания при этих оборотах ≈ '+fmt(c.actual,0,2)+' м/мин.'
+  const speed='Скорость резания ≈ '+fmt(c.actual,0,2)+' м/мин.'
   if(spindleBound){
    set('maxComparison',line)
-   set('maxExplanation',speed+' '+keep+' Проверьте, подходит ли эта скорость инструменту.')
+   set('maxExplanation',speed+' '+keep+' Сверьте скорость с паспортом инструмента.')
   }
   if(report)report+='\n'+(drilling?(c.zLimited?'Учтён предел подачи Z. ':'Учтён предел шпинделя. '):'Ограничение — '+c.limiting+'. ')+line+'. '+speed+' '+keep
  }

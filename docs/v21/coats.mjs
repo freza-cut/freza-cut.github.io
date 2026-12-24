@@ -3,9 +3,9 @@ import {coatCatalog} from './coat-data.mjs'
 const field=name=>Object.fromEntries(Object.entries(coatCatalog).map(([key,item])=>[key,item[name]]))
 export const coats={unknown:'Не знаю',...field('name'),other:'Другое'}
 export const purpose={
-  unknown:'Проверьте код на упаковке или найдите артикул в каталоге. Цвет ненадёжен.',
+  unknown:'Сверьте код на упаковке с каталогом. По цвету покрытие точно не определить.',
   ...field('purpose'),
-  other:'Найдите полное обозначение фрезы и условия применения в каталоге производителя.'
+  other:'Уточните маркировку и условия работы в каталоге производителя.'
 }
 
 // Material compatibility is separate from proof that the active speed card matches.
