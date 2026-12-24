@@ -33,6 +33,7 @@ if(top===self){
    check(!d.querySelector('a[href^="http"]'),'external link')
    check(d.documentElement.scrollWidth<=width+1,'page overflow '+d.documentElement.scrollWidth)
    check(!/NaN|undefined|Infinity/.test(body.innerText),'number')
+   check(!/нижн(яя|им|юю|ей) пар|пара из одной строки|по карте или группе|значение из профиля|ориентир Z[1-9]/i.test(body.innerText),'unclear text')
    for(const el of body.querySelectorAll('button, .field, .stepTitle, .metric, .inner, .stack, .diagram, .resultLine, .caption, .warning, .subline, .equation, .recs, .optional, b, strong, h2, h3')){
     if(el.clientWidth&&el.scrollWidth>el.clientWidth+3&&!el.closest('dialog:not([open])')&&el.getBoundingClientRect().width>0)issues.add('overflow '+(el.id||el.className||el.tagName)+' '+el.clientWidth+'/'+el.scrollWidth+' '+el.textContent.trim().slice(0,15))
    }
@@ -64,6 +65,16 @@ if(top===self){
    for(const [dmm,nrpm] of [[3,12936],[4,9702],[5,7762],[6,6468],[8,4851],[10,3881]]){
     input('#m-d',String(dmm));check(speed()===nrpm&&idleLimit(),'D16 Ø'+dmm)
    }
+   stage='single flute'
+   input('#m-d','6');input('#m-z','1')
+   check($('#rpmReason').innerText==='Однозубая фреза. Выбран начальный режим из таблицы производителя.','catalog starting values')
+   check($('#resultMeta').innerText.includes('1 зуб')&&speed()===12000&&$('#vf').innerText==='600','one tooth')
+   test('one tooth')
+   click('[data-open=math]');test('single flute formulas');close()
+   input('#m-d','4,5')
+   check($('#rpmReason').innerText.includes('по двум соседним диаметрам')&&speed()===16000,'between sizes')
+   input('#m-d','6');input('#m-z','2')
+   check($('#resultMeta').innerText.includes('2 зуба'),'two teeth')
    click('#reset')
    for(const [group,mat] of [['plastic','pc'],['wood','ply']]){
     click('#reset');input('#m-group',group);input('#m-mat',mat)
