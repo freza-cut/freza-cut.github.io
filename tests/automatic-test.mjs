@@ -51,7 +51,8 @@ test('6 mm sheet, PC O Z1 and plywood Z2, table zero and three independent speed
   for(const [machine,cap,passes] of [['light',3,2],['medium',4.5,2],['heavy',6,1]]){
    const c=calc({...q,machine},24000)
    assert.deepEqual(c.issues,[])
-   assert.equal(c.n,18000);near(c.fz,fz)
+   const firm=machine==='heavy'&&group==='wood'
+   assert.equal(c.n,firm?19000:18000);near(c.fz,firm?2400/19000/2:fz)
    assert.equal(c.passes,passes);near(c.dz,6/passes);near(c.ceiling,cap)
    assert.equal(c.plan.end,0);assert.ok(c.ref.estimate)
   }

@@ -50,19 +50,19 @@ test('Fresh state and Ø3 mm, two flutes, 24 000 rpm spindle', () => {
   assert.notEqual(defaults().d, '7')
   ok({})
   const row = ok(metal)
-  near(row.target, 500000 / (3 * Math.PI))
-  assert.equal(row.n, 24000)
-  assert.equal(row.limited, true)
-  near(row.fz, 0.025)
-  near(row.vf, 1200)
+  near(row.target, 500 * .3048 * .8 * 1000 / (3 * Math.PI))
+  assert.equal(row.n, 12936)
+  assert.equal(row.limited, false)
+  near(row.fz, 0.024)
+  near(row.vf, 620.928)
   near(row.ae, 3)
   near(row.dz, 0.15)
   near(ok({ ...metal, machine:'medium' }).dz, 0.6)
   near(ok({ ...metal, machine:'heavy' }).dz, 0.9)
 })
 
-test('STEPCRAFT wrought Al interpolation at and between diameter nodes', () => {
-  for (const [d, fz] of [['3',0.025], ['3,175',0.029375], ['6',0.050], ['6,175',0.051225], ['6.35',0.05245]]) {
+test('RedLine 45° lower IPT at and between inch diameters', () => {
+  for (const [d, fz] of [['3',.024], ['3,175',.0254], ['6',.02992], ['6,175',.0302], ['6.35',.03048]]) {
     near(ok({ ...metal, d }).fz, fz)
   }
 })
@@ -72,9 +72,9 @@ test('Most restrictive spindle, tool and feed limits preserve chip load', () => 
     for (const toolMax of [14000, 40000]) {
       for (const feedMax of [520, 731.1, 5000]) {
         const row = ok({ ...metal, toolMax:String(toolMax), feedMax:String(feedMax) }, max)
-        assert.equal(row.n, Math.min(53052, max, toolMax, Math.floor(feedMax * 1000 / 50)))
+        assert.equal(row.n, Math.min(12936, max, toolMax, Math.floor(feedMax * 1000 / 48)))
         assert.ok(row.vf <= feedMax + 1e-8)
-        near(row.fz, 0.025)
+        near(row.fz, 0.024)
       }
     }
   }
@@ -82,7 +82,7 @@ test('Most restrictive spindle, tool and feed limits preserve chip load', () => 
 
 test('No silent speed increase past calculated rpm or a minimum/maximum conflict', () => {
   rejected({ ...metal, min:'24001' })
-  rejected({ ...metal, min:'10401', feedMax:'520' })
+  rejected({ ...metal, min:'10834', feedMax:'520' })
   rejected({ ...metal, min:'10000', toolMax:'9999' })
   rejected({ ...steel, min:'3401' })
   assert.equal(ok({ ...steel, min:'3400' }).n, 3400)
@@ -399,8 +399,9 @@ test('Material, machine and cooling matrix',()=>{
 
 
 test('Sources distinguish limits, depth estimates and unsupported finishes',()=>{
- assert.equal(ok({}).limiting,'шпиндель')
- assert.equal(ok({toolMax:'18000'}).limiting,'оснастка')
+ assert.equal(ok({}).limiting,'')
+ assert.equal(ok({},9000).limiting,'шпиндель')
+ assert.equal(ok({toolMax:'9000'}).limiting,'оснастка')
  assert.equal(ok({feedMax:'520'}).limiting,'подача осей')
  const light={...defaults(),task:'side',cut:'side'}
  // Aluminium side milling is based on a 20% radial engagement.
@@ -526,8 +527,8 @@ test('Flute guide covers each choice and never alters the job',()=>{
  assert.match(body['.zcopy'].innerHTML,/Z4 · ¼ пути на зуб/)
  assert.doesNotMatch(body.innerHTML + body['.zcopy'].innerHTML,/алюмин|д16|24000|0,026|сталь/i)
  assert.equal(s.z,'2')
- assert.equal(c.vf,1200)
- assert.equal(c.n,24000)
+ near(c.vf,620.928)
+ assert.equal(c.n,12936)
  assert.equal(controls[3]['aria-pressed'],'true')
  assert.equal(controls[1]['aria-pressed'],'false')
  for(const b of controls)b.onclick()
@@ -556,7 +557,7 @@ test('Z3 uncoated side cut is not copied from Z2 and not used for a slot',()=>{
  }
  const z4=ok({...metal,z:'4'})
  assert.equal(z4.profile.type,'estimate')
- near(z4.vf,2400)
+ near(z4.vf,Math.round(182*.8*1000/Math.PI/3)*4*.013)
  rejected({...metal,z:'4',catalog:true})
  rejected({...plastics,z:'2',mode:'own',rated:'150',charge:'0.05',ap:'0.4'})
  ok({...plastics,kind:'plastic',z:'2',mode:'own',rated:'150',charge:'0.05',ap:'0.4'})

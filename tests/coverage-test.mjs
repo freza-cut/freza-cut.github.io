@@ -154,7 +154,7 @@ test('Stock eligibility of O/U/V is independent of a conical engraving task',()=
   assert.deepEqual(toolsFor(s),['nonferrous','straight'])
   const straight={...s,kind:'straight',z:'2'}
   const r=estimate(straight)
-  near(r.vf,1200);near(r.ae,3)
+  near(r.vf,Math.round(61*.8*1000/Math.PI/3)*.025*2);near(r.ae,3)
   assert.ok(run(straight,{z:'1'}).invalid)
   assert.ok(run(straight,{catalog:true}).invalid)
  }
@@ -168,7 +168,7 @@ test('U uses group or passport data. An O-series feed cannot be inherited by ano
  const u={...job('nonferrous','d16','slot'),kind:'u',d:'3.175',z:'1',catalog:true,coat:'zrn',cool:'mql'}
  assert.ok(run(u).invalid)
  const auto=estimate(u)
- near(auto.vf,705);near(auto.dz,3.175*.05)
+ near(auto.vf,277.5);near(auto.dz,3.175*.05)
  assert.equal(run(u,{kind:'o'}).ref.id,'zrn')
  assert.notEqual(run(u,{kind:'alu'}).ref?.id,'zrn')
  assert.equal(presets(u).length,0)

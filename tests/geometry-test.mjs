@@ -96,7 +96,7 @@ test('Coating previews account for different materials, series, cutter and teste
 })
 test('Auto Z at a 24,000 rpm limit, no geometry, entry or additional limit is needed',()=>{
  const r=calc({...defaults(),depth:'1,2'},24000)
- assert.deepEqual([r.n,r.vf,r.passes,r.dz,r.entryF],[24000,1200,8,0.15,null])
+ assert.deepEqual([r.n,r.vf,r.passes,r.dz,r.entryF],[12936,620.928,8,0.15,null])
  assert.deepEqual(r.issues,[])
  const side={...defaults(),d:'6',task:'side',cut:'side',coat:'bare'}
  assert.equal(calc({...side,depth:'.2'},24000).issues.length,0)

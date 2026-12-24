@@ -41,6 +41,30 @@ if(top===self){
   try{
    await d.fonts.ready
    test('main');helps()
+   const speed=()=>Number($('#rpm').textContent.replace(/\s/g,''))
+   const idleLimit=()=>$('#atLimit').hidden&&$('#maxNotice').hidden&&!$('#maxComparison').textContent
+   stage='spindle limit'
+   click('.stepTitle[data-page="1"]')
+   check(!$('#sharedLimit').open&&!$('#maxRpm').checkVisibility(),'settings collapsed')
+   click('#sharedLimit summary')
+   input('#maxRpm','24000')
+   check(speed()===12936&&idleLimit()&&!$('#rpmReason').textContent.includes('24'),'unrestricted')
+   input('#maxRpm','12936')
+   check(speed()===12936&&idleLimit(),'equal without clipping')
+   input('#maxRpm','10500')
+   check(speed()===10500&&!$('#maxNotice').hidden&&$('#rpmReason').textContent.includes('шпиндель'),'spindle binds')
+   input('#m-toolMax','9200')
+   check(speed()===9200&&$('#maxNotice').hidden&&!$('#maxComparison').textContent&&$('#rpmReason').textContent.includes('оснастка'),'tool wins')
+   input('#m-feedMax','384')
+   check(speed()===8000&&$('#maxNotice').hidden&&$('#rpmReason').textContent.includes('подача осей'),'feed wins')
+   input('#m-feedMax','');input('#m-toolMax','');input('#maxRpm','24000')
+   click('#sharedLimit summary')
+   check(!d.body.innerText.replace(/\s/g,'').includes('24000'),'maximum hidden')
+   click('.stepTitle[data-page="2"]')
+   for(const [dmm,nrpm] of [[3,12936],[4,9702],[5,7762],[6,6468],[8,4851],[10,3881]]){
+    input('#m-d',String(dmm));check(speed()===nrpm&&idleLimit(),'D16 Ø'+dmm)
+   }
+   click('#reset')
    for(const [group,mat] of [['plastic','pc'],['wood','ply']]){
     click('#reset');input('#m-group',group);input('#m-mat',mat)
     click('.stepTitle[data-page="2"]');input('#m-d','6')
@@ -67,7 +91,7 @@ if(top===self){
     test('Z0 '+mat)
    }
    click('#reset')
-   check($('#vf').textContent==='1200'||$('#vf').textContent.replace(/\s/g,'')==='1200','D16 '+$('#vf').textContent)
+   check($('#vf').textContent==='620,93','D16 '+$('#vf').textContent)
    click('#openGuide');click('#drillPage');click('#millPage');test('book');close()
    for(const id of ['trial','quality','math','atlas','coating','samples']){
     click('[data-open='+id+']');test(id)
@@ -152,6 +176,13 @@ if(top===self){
    click('#reset');click('#drillTab');await wait(65)
    test('drill');helps();click('#tableNav');test('table');close()
    input('#bit','4,4');check($('#rpm').textContent.replace(/\s/g,'')==='3472','rpm')
+   check(idleLimit()&&!$('#sharedLimit').open,'drill no max')
+   click('#sharedLimit summary');input('#maxRpm','3400')
+   check(!$('#maxNotice').hidden&&speed()===3400,'drill spindle')
+   input('#drillMaxFeedZ','235.2')
+   check($('#maxNotice').hidden&&speed()===3360&&$('#atLimit').textContent.includes('подачи Z'),'drill Z')
+   input('#drillMaxFeedZ','');input('#maxRpm','24000');click('#sharedLimit summary')
+   check(speed()===3472&&idleLimit(),'drill clear')
    input('#hole-thickness','5');check($('#copy').disabled,'missing angle')
    input('#hole-point','118');check(!$('#copy').disabled&&$('#holePath').textContent,'through')
    click('#clearHole');click('#copy');await wait(40)
