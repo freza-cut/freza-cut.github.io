@@ -10,7 +10,7 @@ export function compositeChoices(s){
  return s.rasp==='ten'?['cvd','dlc','naco','bare']:['cvd','dlc','bare']
 }
 export function whyFinish(s,k){
- if(s.rasp==='core'&&s.kind==='burr')return 'В карте CoreHog покрытие не указано. Для точного артикула сверьте применимость CFRP-002.'
+ if(s.rasp==='core'&&s.kind==='burr')return 'Для этой насечки покрытие не указано. Для точного артикула сверьте применимость CFRP-002.'
  if(!compositeChoices(s)?.includes(k))return ''
  if(textile(s))return k==='dlc'?'DLC встречается у «кукуруз» по текстолиту. Ищите допуск именно для ткани с фенольной смолой.':'Для хлопчатобумажного текстолита подойдёт острый твёрдый сплав. Сверьте состав основы.'
  return ({
@@ -37,7 +37,7 @@ export function seriesFor(s){
   const i=[3.175,6.35,9.525,12.7,19.05].indexOf(d)
   if(i<0)return null
   const n=(side?[18000,18000,18000,18000,15000]:[18000,18000,17250,15000,12000])[i]
-  return {label:'CoreHog CFRP-002 Burr Style Downcut · сплошной ламинат',finish:s.coat,n,f:(side?[70,90,120,150,150]:[20,30,80,100,100])[i]*25.4,ae:side?.5*d:d,catalogZ:d,source:'CoreHog CFRP-002 · '+(side?'боковой рез':'паз')}
+  return {label:'CoreHog CFRP-002 Burr Style Downcut · сплошной ламинат',finish:s.coat,n,f:(side?[70,90,120,150,150]:[20,30,80,100,100])[i]*25.4,ae:side?.5*d:d,catalogZ:d,source:'Насечка вниз · '+(side?'боковой рез':'паз')}
  }
  if(s.kind==='burr'&&s.rasp==='ten'&&!side&&['unknown','bare','naco'].includes(s.coat)){
   const nano=s.coat==='naco', row=(nano?coated:uncoated).find(([diam])=>diam===d)
@@ -55,6 +55,6 @@ export function seriesFor(s){
 export function fiberProfile(s){
  const row=seriesFor(s)
  if(!row)return {error:'Для этой фрезы и операции нет точной строки. На шаге 3 выберите «Свой режим» и внесите данные фрезы.'}
- if(!s.seriesOK||s.coat!==row.finish)return {error:'На шаге 3 подтвердите исполнение фрезы или выберите «Свой режим».'}
- return {...row,ap:null,oil:['vac'],verifiedStep:true,notice:(s.cut==='side'?'Боковой съём '+(s.rasp==='core'&&s.kind==='burr'?50:35)+' % диаметра. ':'Полный паз задаёт ширину реза. ')+(row.catalogZ?' В каталоге глубина '+Number(row.catalogZ).toLocaleString('ru-RU',{maximumFractionDigits:6})+' мм.':' Глубина в каталоге не указана.')+' Для расчёта нужен проверенный шаг вашего станка.'}
+ if(s.coat!==row.finish)return {error:'Исполнение насечки не совпадает с выбранным покрытием.'}
+ return {...row,ap:null,oil:['vac'],verifiedStep:true,notice:(s.cut==='side'?'Боковой съём '+(s.rasp==='core'&&s.kind==='burr'?50:35)+' % диаметра. ':'Полный паз задаёт ширину реза. ')+(row.catalogZ?' В каталоге глубина '+Number(row.catalogZ).toLocaleString('ru-RU',{maximumFractionDigits:6})+' мм.':' Глубина в каталоге не указана.')+''}
 }

@@ -1,4 +1,3 @@
-import {materialLinks} from './sources.mjs'
 import {materials} from './mill.mjs'
 import {metal} from './photos-metal.mjs'
 import {board} from './photos-board.mjs'
@@ -26,7 +25,7 @@ function showSamples(id){
  <div class="materialPair">${[id,vs].map(key=>`<button type="button" data-check="${key}" aria-haspopup="dialog"><img src="${photos[key].src}" alt=""><span>${safe(photos[key].subject)}</span></button>`).join('')}</div>
  <p>${safe(diff)}</p><button class="textLink" id="compareMat" type="button">Открыть · ${safe(titleFor(vs))}</button></details>
  <details><summary>На что смотреть при обработке</summary><p>${safe(cut)}</p></details>
- <p class="subline">На фото один образец. Точную марку и состояние заготовки сверяйте по документам партии.</p>`+materialLinks(id)
+ <p class="subline">На фото один образец. Точную марку и состояние заготовки сверяйте по документам партии.</p>`
  body.querySelector('.photoExpand').onclick=()=>openPhoto(p)
  for(const b of body.querySelectorAll('[data-check]'))b.onclick=()=>openPhoto(photos[b.dataset.check])
  document.getElementById('compareMat').onclick=()=>{showSamples(vs);document.getElementById('sample').focus({preventScroll:true})}

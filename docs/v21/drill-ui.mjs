@@ -1,4 +1,3 @@
-import {referencePanel,sources} from './sources.mjs'
 import {drillGeometry,drills,stock,sizes,points,referenceFor,drillCalc,canCopyDrill} from './drill.mjs?v=21'
 import {block,fraction,unit,limitBlock} from './display.mjs'
 import {readLength,parseMaxRpm} from './calc.mjs'
@@ -179,15 +178,14 @@ function initDrill(update){
   if(c.error)c.limited=false
   const path=hole.travel&&!c.error?'Ход вершины от поверхности '+fmt(hole.travel)+' мм. Высота конуса '+fmt(hole.tip)+' мм. Проверьте длину канавок, отвод стружки и свободное место в подложке.':''
   geo.querySelector('summary').textContent='Сквозное отверстие · ход по Z'+(path?' · '+fmt(hole.travel)+' мм':'')
-  const source=manual?'drill':ref.extended?'extra':tool==='cobalt'?'gold':'hss'
-  $('drillRefs').innerHTML=referencePanel(source,true)
+  $('drillRefs').textContent=['steel','low','inox','iron','nodular'].includes(mat)?'Для сверления '+(['iron','nodular'].includes(mat)?'чугуна':'стали')+' подходит покрытие OPTURA (TiAlN). Уточните серию сверла. Само покрытие не повышает расчётные обороты.':''
   set('holePath',c.outsideRange?'':path)
   c.drilling=true
   const {n,fn,vf,actual,error}=c
   const pending=!manual&&ref.needsGroup
   const warning=error?'':c.outsideRange?'Скорость '+fmt(actual,3)+' м/мин вне диапазона '+range([ref.row[1],ref.row[2]])+' м/мин. Выберите другой режим по паспорту.':
    c.limited&&(manual||ref.extended)?'Скорость после ограничения — '+fmt(actual,3)+' м/мин. Допустимый диапазон неизвестен. Сверьте скорость с паспортом сверла.':''
-  const tip=manual?'':ref.extended?'A262 — отдельная карта. Сверьте исполнение, группу и охлаждение.':tool==='cobalt'?cobaltTip:'Групповая оценка Europa HSS. Сверьте марку, серию сверла и охлаждение.'
+  const tip=manual?'':ref.extended?'A262 — отдельная карта. Сверьте исполнение, группу и охлаждение.':tool==='cobalt'?cobaltTip:'Групповая оценка для HSS. Сверьте марку, серию сверла и охлаждение.'
   if(warning){
    $('drillNotice').hidden=false
    set('drillNotice',warning)
@@ -206,11 +204,6 @@ function initDrill(update){
    set('referenceInfo',pending?'Выберите группу заготовки.':error?'Проверьте диаметр и предел оборотов.':[tip,explainSelection(ref)].filter(Boolean).join(' '))
   }
   $('copy').disabled=!canCopyDrill(c)
-  if(!manual&&!error){
-   const label=sources[source][0]
-   const series=sources[source][1]
-   set('referenceInfo',label+' · '+series+' '+explainSelection(ref))
-  }
   set('drillError',hole.error|| (c.badLimit||pending||empty||!$('bit').value.trim()?'':error||''))
   document.querySelector('.summary').classList.toggle('wide',!error&&(vf>9999||n>99999))
   set('rpmHeading','Обороты шпинделя')
@@ -241,7 +234,7 @@ function initDrill(update){
   if(path&&!c.outsideRange)$('steps').insertAdjacentHTML('beforeend',block('Ход вершины',unit(fmt(hole.travel),'мм'),'H = толщина + D / (2 × tg(α/2)) + выход',path))
   return {inputs:{...c,drilling:true},report:!canCopyDrill(c)?'':[
    'Сверление · '+drills[tool].name+' · Ø '+fmt(d)+' мм',name,manual?origin:sourceLine(ref)+(ref.extended?' Нижняя граница подачи.':''),
-   ...[tip,warning,path,sources[source][2]].filter(Boolean),
+   ...[tip,warning,path].filter(Boolean),
    'Исходная скорость резания ≈ '+fmt(c.vc,3)+' м/мин · подача за оборот ≈ '+fmt(fn)+' мм/об',
    'Обороты шпинделя = '+fmt(n)+' об/мин',
    'Подача по Z = '+fmt(vf,3)+' мм/мин','Проверьте ограничения станка и паспорт сверла.'

@@ -5,7 +5,7 @@ const ns=['NS TOOL','https://us.ns-tool.com/en/products/product_information/nsto
 const balzers=['Oerlikon Balzers · с. 4–5','https://www.oerlikon.com/ecoma/files/HQ189EN_CUTTING-TOOLS_Overview.pdf?download=1#page=4']
 const guhring=['Gühring','https://guhring.com/Coatings']
 const osg=url=>['OSG',url]
-const row=(name,code,examples,purpose,[source,url],manual=false)=>({name,code,examples,purpose,source,url,manual})
+const row=(name,code,examples,purpose,[source,url],badge=false)=>({name,code,examples,purpose,source,url,badge})
 const guide=(...args)=>row(...args,true)
 export const coatCatalog={
  bare:row('Без покрытия','Без слоя','Острые фрезы по алюминию, латуни и пластикам','Режет сама заточенная кромка. Для вязкой заготовки важны гладкие канавки и свободный выход стружки.',['ESATEC','https://esatec-tools.de/schnittdaten']),
@@ -29,15 +29,15 @@ export const coatCatalog={
  durana:guide('AlTiN/TiSiXN','DR / TF','Закалённые и нержавеющие стали','Oerlikon указывает такую структуру для BALINIT DURANA и TISAFLEX. Для обработки твёрдых сталей проверьте серию DURANA, для нержавеющих — TISAFLEX.',balzers),
 
  // Trade names stay separate from chemical formulas and from one another.
- latuma:guide('BALINIT LATUMA','LM','Oerlikon · обработка стали','Исполнение на основе AlTiN. Для твёрдой стали проверьте диапазон HRC и группу операции в таблице изготовителя.',balzers),
- optura:guide('BALINIT OPTURA','OT','Oerlikon · стали и чугун','Жаростойкий слой на основе TiAlN. Сверьте допуск по материалу именно в колонке для фрезерования.',balzers),
- alcronos:guide('BALIQ ALCRONOS','ALC','Oerlikon · инструментальные стали','Покрытие на основе AlCrN с гладкой поверхностью. При малом диаметре важны сохранение заточки и биение.',balzers),
- altinos:guide('BALIQ ALTINOS','ALT','Oerlikon · нержавеющие стали','Исполнение на основе AlTiN. Для вязкой нержавейки вместе с покрытием проверяйте отвод стружки.',balzers),
+ latuma:guide('BALINIT LATUMA','LM','Oerlikon · обработка стали','Слой на основе AlTiN для фрез и сменных пластин. Для твёрдой стали важны её твёрдость и режим обработки.',['Oerlikon Balzers','https://www.oerlikon.com/ecoma/files/HQ126EN_BALINIT-LATUMA.pdf?download=true#page=2']),
+ optura:guide('BALINIT OPTURA','OT','Oerlikon · сверление и развёртывание стали и чугуна','Жаростойкое покрытие на основе TiAlN. В таблице производителя для фрезерования стали указаны другие серии.',balzers),
+ alcronos:guide('BALIQ ALCRONOS','ALC','Oerlikon · инструментальные стали','Для микрофрез по стали. Слой AlCrN помогает сохранять кромку при нагреве. Контролируйте биение.',balzers),
+ altinos:guide('BALIQ ALTINOS','ALT','Oerlikon · нержавеющие стали','Слой на основе AlTiN для микрофрез по нержавейке. На вязких марках следите за отводом стружки.',balzers),
  tisinos:guide('BALIQ TISINOS PRO','TSP','Oerlikon · закалённые и нержавеющие стали','Слой на основе AlTiSiN для повышенных температур. Для закалённой заготовки проверьте её фактическую твёрдость.',balzers),
- baldcomp:guide('BALDIA COMPOSITE','CS','Oerlikon · волокнистые композиты и алюминий с высоким Si','Алмазное покрытие защищает кромку от абразивного износа. Для литейного алюминия сверьте долю кремния, в таблице указано свыше 12 %.',balzers),
+ baldcomp:guide('BALDIA COMPOSITE','CS','Oerlikon · волокнистые композиты и алюминий с высоким Si','По кремнистому алюминию применяется при Si свыше 12 %. По композитам производитель выделяет микрофрезы.',balzers),
  baldvar:guide('BALDIA VARIA','CV','Oerlikon · многослойные композиты и графит','Алмазный слой для абразивных материалов. Для многослойной детали проверьте пригодность фрезы для каждого слоя.',balzers),
- baldct:guide('BALDIA COMPACT','CT','Oerlikon · графит и керамика','Алмазный слой для твёрдых абразивных материалов. При выборе по углепластику смотрите отдельные строки CFRP и GFRP.',balzers),
- naco:row('nACo','nACo','PLATIT · нанокомпозитное покрытие','Слой на основе алюминия, титана и кремния. У фрез Amana Spektra проверяйте артикул и материал в карте конкретной серии.',['PLATIT','https://www.platit.com/media/filer/2023/2023_naco.pdf']),
+ baldct:guide('BALDIA COMPACT','CT','Oerlikon · графит и керамика','Алмазный слой для твёрдых абразивных материалов. Для волокнистых композитов предусмотрены другие серии.',balzers),
+ naco:row('nACo','nACo','PLATIT · нанокомпозитное покрытие','Применяется на фрезах по стали и отдельных сериях для дерева, пластиков и композитов. Для каждого материала нужна своя заточка.',['PLATIT','https://www.platit.com/media/filer/2023/2023_naco.pdf']),
  nacro:guide('nACRo · AlCrSiN','nACRo','PLATIT · дерево и кремнистый алюминий','Верхний слой AlCrSiN защищает от износа, под ним расположены AlCrN и CrN. Для литья проверьте долю кремния.',['PLATIT','https://www.platit.com/media/filer/2026/2026_nacro.pdf']),
  mg:row('MG · MUGEN','MG','NS TOOL · сталь и медь','Серия на основе TiAlN. Для расчёта по стали сверяйте обозначение фрезы MSE230 или MSE430. Другие серии MUGEN имеют свои режимы.',ns),
  mgpremium:guide('MUGEN Premium','Premium','NS TOOL · закалённая сталь','Покрытие с повышенной стойкостью к окислению. Перед выбором проверьте твёрдость детали и серию фрезы.',ns),
@@ -47,12 +47,12 @@ export const coatCatalog={
  tinano:guide('Ti Nano','C10','Harvey Tool · нержавеющие и закалённые стали','Нанокомпозитное покрытие на основе титана для высоких температур. Особенно важны жёсткое крепление и отсутствие вибраций.',harvey),
  tihard:guide('Ti Hard Nano','C12','Harvey Tool · закалённые стали','Плотное титановое покрытие сопротивляется окислению и износу. В каталоге Harvey Tool это исполнение C12.',harvey),
  altinnano:guide('AlTiN Nano','C6','Harvey Tool · инструментальные и закалённые стали','В AlTiN добавлен кремний для повышения теплостойкости. Производитель рекомендует минимизировать биение и вибрации.',harvey),
- xceed:guide('X.CEED','X.CEED','DATRON · стеклотекстолит FR4','Износостойкое исполнение мелкозубой фрезы для стекловолокна. Для алмазной версии того же размера сверяйте отдельный артикул.',['DATRON','https://shop.datron.com/product/coated-micro-toothed-end-mill/0068164/']),
+ xceed:guide('X.CEED','X.CEED','DATRON · FR4, стеклопластик, сталь и медь','Для стекловолокна есть мелкозубые фрезы, для обработки профиля по стали или меди — короткие двухзубые. Режимы этих серий различаются.',['DATRON','https://shop.datron.com/product/coated-micro-toothed-end-mill/0068164/']),
  duarise:guide('DUARISE','DUARISE','OSG · концевые фрезы AE-VMS','Снижает трение и сопротивляется окислению при нагреве. Сверяйте подачу для конкретной операции.',osg('https://osg.co.jp/en/products/endmill/spec/ae-vms.html')),
  durorey:guide('DUROREY','DUROREY','OSG · закалённые стали','Жаростойкий слой с карбидом кремния и чередующиеся тонкие слои помогают кромке работать по твёрдой стали.',osg('https://faq.osg.co.jp/faq/show/18025?category_id=639&site_domain=en')),
  wxl:guide('WXL','WXL','OSG · сферические фрезы WXL-EBD','Фирменное покрытие серии EXOCARB. Для фрезы с двумя зубьями найдите строку по радиусу сферы и твёрдости детали.',osg('https://osgtool.com/content/literature/8002024CA/List%203710%20-%20EXOCARB%20WXL-EBD.pdf')),
  wxs:guide('WXS','WXS','OSG · радиусные фрезы WXS-CRE','В серии EXOCARB встречается на пятизубых фрезах для высокой подачи. Уточните радиус угла и допустимую глубину прохода.',osg('https://osgtool.com/content/literature/8002024CA/List%204472%20-%20EXOCARB%20WXS-CRE.pdf')),
- dlciguss:guide('DLC-IGUSS','IGUSS','OSG · медь и медные сплавы','Вариант DLC для уменьшения налипания на кромке при точной обработке медных деталей.',osg('https://osg.co.jp/en/products/endmill/spec/ae-cpr-n.html')),
+ dlciguss:guide('DLC-IGUSS','IGUSS','OSG · медь, алюминий и полимеры','Малое трение помогает снимать вязкую стружку. Для алюминия и меди есть разные серии с плоским торцом или радиусом.',osg('https://osg.co.jp/en/products/endmill/spec/ae-cpr-n.html')),
  dlcsh:guide('DLC-SUPER HARD','DLC SH','OSG · алюминий и некоторые полимеры','Тонкий слой сохраняет остроту и снижает налипание. Для полимеров ищите отдельную таблицу серии AE-TS-N или AE-TL-N.',osg('https://faq.osg.co.jp/faq/show/18027?site_domain=en')),
  firex:guide('FIREX','FIREX','Gühring · быстрорежущие и твердосплавные фрезы','Чередование TiN и TiAlN повышает стойкость при ударах и нагреве. У варианта nano-FIREX слои тоньше.',guhring),
  nanofirex:guide('nano-FIREX','nFIREX','Gühring · переменные нагрузки','Большее число тонких слоёв TiN и TiAlN при той же общей толщине помогает кромке выдерживать удары и износ.',guhring),

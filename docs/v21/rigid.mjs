@@ -104,7 +104,9 @@ export function rigid(mat, d, z, side) {
       n: row[offset], f,
       ae: side ? d * width : d,
       ap: d * (side ? 1.5 : slotDepth),
-      vcMin: 50,
+      // The catalogue itself uses 50,000 rpm for Ø0.1–0.3 even though
+      // Vc is below the general range. Keep the explicit row and scale F with n.
+      vcMin: d<=.3 ? 0 : 50,
       source: 'MSE230 · с. D-034',
       notice
     }

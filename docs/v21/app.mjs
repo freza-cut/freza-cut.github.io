@@ -106,7 +106,7 @@ function update(){
  const c=inputs
  $('atLimit').hidden=$('maxNotice').hidden=!c.limited
  if(bad)set('limits','Проверьте предел оборотов')
- set('atLimit',drilling?(c.zLimited?'Учтён предел подачи Z':'Учтён предел шпинделя'):'Учтены ограничения')
+ set('atLimit',drilling?(c.zLimited?'Учтён предел подачи Z':'Учтён предел шпинделя'):'Предел · '+(c.limiting||'станок'))
  if(c.limited){
   const original=drilling&&c.manual&&c.mode!=='vc'?'По паспорту':'По расчёту'
   const source=round(c.target)===round(c.n)?fmt(c.target,0,3):round(c.target)

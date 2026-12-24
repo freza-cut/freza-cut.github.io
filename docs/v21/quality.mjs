@@ -113,29 +113,30 @@ export function initQuality(el) {
     <div class="qz-image"></div>
     <div class="qz-compare">
       <span>Смещения увеличены</span>
-      <label><input type="checkbox"><span></span></label>
+      <button type="button" aria-pressed="false"><span></span></button>
     </div>
     <div class="qz-result" aria-live="polite" aria-atomic="true"></div>`
-  const buttons=[...root.querySelectorAll('button')]
-  const toggle=root.querySelector('input')
-  const comparison=root.querySelector('.qz-compare label span')
+  const buttons=[...root.querySelectorAll('.qz-tabs button')]
+  const toggle=root.querySelector('.qz-compare button')
+  const comparison=root.querySelector('.qz-compare button span')
   const area=root.querySelector('.qz-image')
   const result=root.querySelector('.qz-result')
-  let selected=0
+  let selected=0, stable=false
   function draw() {
-    area.innerHTML=diagram(selected,toggle.checked)
+    toggle.setAttribute('aria-pressed',String(stable))
+    area.innerHTML=diagram(selected,stable)
     const item=subjects[selected]
     comparison.textContent=item.stable
-    result.innerHTML=`<p>${toggle.checked?item.comparison:item.effect}</p>`
+    result.innerHTML=`<p>${stable?item.comparison:item.effect}</p>`
   }
   function choose(i) {
     selected=i
-    toggle.checked=false
+    stable=false
     buttons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===i)))
     draw()
   }
   buttons.forEach((button,i)=>button.addEventListener('click',()=>choose(i)))
-  toggle.addEventListener('change',draw)
+  toggle.addEventListener('click',()=>{stable=!stable;draw()})
   choose(0)
   el.replaceChildren(root)
 }

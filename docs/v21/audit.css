@@ -53,3 +53,14 @@ button:is([data-help],.zHelp):after{inset:0}
 #coatingBody [hidden]{display:none!important}
 .finishBar .coatMini .coatCode{font-size:.65rem}
 .visual.pickCard .photoButton img:is(.u,.vf){object-fit:cover;object-position:50% 25%}
+
+.extraFinishes{font-size:.85rem;line-height:1.45;margin:.65rem 0 .2rem}
+.extraFinishes summary{cursor:pointer;font-weight:700;color:#853703}
+.extraFinishes .finishLinks{display:flex;flex-wrap:wrap;gap:5px 12px}
+.finishLinks .textLink{margin:0;min-height:34px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.extraFinishes p{margin:.5em 0 .2em}
+.zPosition:not(:empty){font-size:.94rem;font-weight:700;line-height:1.5;color:#384651;padding:10px 12px;background:#eef3f7;border-radius:10px}
+#rpmReason{margin:6px 0 .8rem;line-height:1.45;font-size:.89rem;color:#4b5664}
+#rpmReason:empty,#drillRefs:empty{display:none}
+#zExplain{line-height:1.45}
+#millInputs input,#millInputs select{min-width:0}

@@ -1,4 +1,10 @@
+// Bibliography for repository checks. No external links in the calculator.
 export const sources={
+ "baseline": [
+  "Расчётные ориентиры",
+  "Источники и допущения по каждому семейству вместо универсальной карты",
+  "https://github.com/freza-cut/freza-cut.github.io/blob/main/tests/baselines.md"
+ ],
  "mill": [
   "Sandvik · фрезерование",
   "Формулы n, Vc, Vf и эффективное число зубьев.",
@@ -139,133 +145,4 @@ export const sources={
   "Требования к удалению пыли.",
   "https://www.hse.gov.uk/woodworking/wooddust.htm"
  ]
-}
-export function referencePanel(id,drilling=false){
- const primary=drilling?'drill':'mill'
- const list=[...new Set([id,primary,...(drilling?['hss','gold','extra','izar','osg']:Object.keys(sources).filter(k=>!['drill','hss','gold','extra','izar'].includes(k)))].filter(Boolean))]
- const line=k=>{
-  const [name,note,url]=sources[k]
-  return '<p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+name+'</a> · '+note+'</p>'
- }
- return '<div class="refs">'+line(list[0])+'<details><summary>Источники и границы расчёта</summary>'+list.slice(1).map(line).join('')+'</details></div>'
-}
-const reading={
- "0": [
-  "Свойства сосны",
-  "https://www.wood-database.com/scots-pine/"
- ],
- "1": [
-  "Свойства дуба",
-  "https://www.wood-database.com/english-oak/"
- ],
- "2": [
-  "Чем ясень отличается от дуба",
-  "https://www.wood-database.com/european-ash/"
- ],
- "3": [
-  "Направление волокон и сколы",
-  "https://www.wood-database.com/wood-articles/wood-workability/"
- ],
- "4": [
-  "Строение фанеры",
-  "https://www.apawood.org/engineered-wood-products/plywood-osb/plywood/"
- ],
- "5": [
-  "Строение ОСП",
-  "https://www.apawood.org/engineered-wood-products/plywood-osb/osb-oriented-strand-board/"
- ],
- "6": [
-  "Выбор спирали для раскроя",
-  "https://toolstoday.com/learn/downcut-upcut-and-compression-bits"
- ],
- "7": [
-  "Фрезерование МДФ",
-  "https://mdf-info.eu/using-mdf/processing/routing"
- ],
- "8": [
-  "Удаление пыли МДФ",
-  "https://mdf-info.eu/using-mdf/handling-and-storing/dust-control"
- ],
- "10": [
-  "Фрезы для волокнистых композитов",
-  "https://www.harveyperformance.com/in-the-loupe/tooling-machining-composites/"
- ],
- "11": [
-  "Углепластик и проводящая пыль",
-  "https://www.harveyperformance.com/in-the-loupe/cfrp-machining-tips/"
- ],
- "13": [
-  "Д16 · состав и термообработка",
-  "https://gkmdm.ru/marki/d16/"
- ],
- "14": [
-  "Серии алюминиевых сплавов",
-  "https://www.aluminum.org/standards"
- ],
- "15": [
-  "Алюминий · налипание и износ",
-  "https://www.secotools.com/article/challenges_in_non_ferrous_materials?language=en"
- ],
- "16": [
-  "Медь, латунь и бронза · обработка резанием",
-  "https://kupfer.de/wp-content/uploads/2021/08/Recommended-machining-parameters-for-copper-and-copper-alloys.pdf?ver=1628686728"
- ],
- "17": [
-  "Обозначения сталей по JIS",
-  "https://th.misumi-ec.com/en/pdf/tech/press/en/p1135-1136.pdf"
- ],
- "18": [
-  "Фрезерование стали",
-  "https://www.secotools.com/article/five_tips_on_steel_milling?language=en"
- ],
- "19": [
-  "Нержавеющая сталь · наклёп и износ",
-  "https://www.secotools.com/article/manage_tool_wear_with_stainless_steel"
- ],
- "20": [
-  "Фрезерование полимеров",
-  "https://www.boedeker.com/technical-resources/plastic-machining-guidelines/plastic-milling-machining-guidelines"
- ],
- "21": [
-  "Акрил · литьё и экструзия",
-  "https://www.acrylite.co/resources/knowledge-base/article/what-is-the-difference-between-cast-and-extruded-acrylic-sheet"
- ],
- "22": [
-  "Монолитный поликарбонат",
-  "https://onsrud.com/articles/Routing-Polycarbonate-Material.asp"
- ],
- "23": [
-  "Влажность и размеры",
-  "https://www.ensingerplastics.com/en/plastic-material-selection/dimensionally-stable"
- ],
- "24": [
-  "Панель с алюминиевыми обкладками",
-  "https://www.3acompositesusa.com/downloads/Dibond-How-To-Fabrication-Guide.pdf"
- ],
- "25": [
-  "USDA · древесные плиты",
-  "https://research.fs.usda.gov/treesearch/37421"
- ],
- "27": ["Fullerton 3242 · прямая Z2 для латуни и бронзы","https://fullertontool.com/products/end-mills/3242-straight-flute"],
- "28": ["LMT Onsrud · раскрой поликарбоната","https://onsrud.com/articles/Routing-Polycarbonate-Material.asp"],
- "29": ["Norplex-Micarta · обработка текстолитов","https://www.norplex-micarta.com/wp-content/uploads/2017/07/Fab_Guide.pdf#page=2"],
- "30": ["Harvey Tool · прямые фрезы для композитов","https://www.harveytool.com/products/material-specific-end-mills/composites/straight-flute"],
- "31": ["DATRON · мелкозубая фреза с X.CEED","https://shop.datron.com/product/coated-micro-toothed-end-mill/0068164/"],
- "26": [
-  "OSHA · защита от пыли",
-  "https://www.osha.gov/otm/section-3-health-hazards/chapter-1"
- ]
-}
-const materials={
- soft:[0,3],hard:[1,3],dense:[2,3],ply:[4,6],osb:[5,25],mdf:[7,8],ldsp:[25,6],hpl:[25,6],
- cfrp:[10,11,26,30],gfrp:[10,26,30],fr4:[26,10,31],phenolic:[26,29],
- d16:[13,14,15],alu:[14,15],wrought:[14,15],cast:[15],copper:[16],brass:[16,27],bronze:[16,27],
- steel:[17,18],alloy:[17,18],inox:[17,19],pc:[22,20,28],acrylic:[21,20],extruded:[21,20],pa:[23,20],
- pom:[20],pvc:[20],pe:[20],pp:[20],abs:[20],acp:[24]
-}
-export function materialLinks(id){
- return '<details class="refs"><summary>Справочные материалы</summary>'+materials[id].map(i=>{
-  const [title,url]=reading[i]
-  return '<p><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+title+'</a></p>'
- }).join('')+'</details>'
 }

@@ -16,7 +16,7 @@ export function grooveGuide(k){
  <svg aria-hidden="true" viewBox="0 0 48 40"><path fill="#697784" d="${path}H45V37H3V6Z"/><path d="${path}" fill="none" stroke="#ed6828" stroke-width="2.5" stroke-linejoin="round"/></svg>
  <p><b>${title}</b> · ${info}</p></div>`).join('')}
  <p>Обозначения O и U у разных марок могут пересекаться. Сверьте чертёж, число зубьев и направление спирали. У конической V-фрезы буква обозначает форму самого резца.</p>
- <p class="guideRefs"><a href="https://onsrud.com/images/The%20Router%20Way.pdf#page=2" target="_blank" rel="noopener noreferrer">LMT Onsrud · O и V</a> · <a href="https://www.kortools.pl/3-flute-dlc-coated-carbide-end-mill-duraedge3-alu" target="_blank" rel="noopener noreferrer">KorTools · U</a></p></details>`
+</details>`
 }
 
 // Evaluate the same routing rules as the form, including task-specific tools.
