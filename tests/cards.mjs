@@ -5,13 +5,13 @@ import {writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const list=[['material','operation','kind','diameter_mm','Z_or_rasp','angle','finish','reference','rpm','mm_min','ae_or_stepover','catalog_ap_or_limit','source']]
 for(const [group,[,mats]] of Object.entries(materials))for(const mat in mats){
- const state={...defaults(),group,mat,cool:'vac',extraction:true,seriesOK:true,min:'100',feedMax:'15000',toolMax:'30000',length:'3',reach:'3.1'}
+ const state={...defaults(),group,mat,cool:'vac',extraction:true,catalog:true,min:'100',feedMax:'15000',toolMax:'30000',length:'3',reach:'3.1'}
  for(const task in jobList(state)){
   setTask(state,task)
   for(const kind of toolsFor(state)){
    const s={...state,kind}
    for(const spec of presets(s)){
-    const c=calc({...s,...spec,step:'.5',depth:'.5'},30000)
+    const c=calc({...s,...spec,depth:'.5'},30000)
     assert.deepEqual(c.issues,[],JSON.stringify([s,spec]))
     list.push([mat,task,kind,c.d,kind==='burr'?spec.rasp:c.z,spec.included||'',spec.coat,spec.label,c.n,+c.vf.toFixed(6),+c.ae.toFixed(6),c.profile.catalogZ??c.profile.ap??'',sources[c.ref.id][2]])
    }

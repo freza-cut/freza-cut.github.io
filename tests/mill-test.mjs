@@ -13,7 +13,7 @@ function run(fields = {}, max = 24000) {
   if (!row.invalid) {
     assert.ok(Number.isSafeInteger(row.n) && row.n > 0 && row.n <= max)
     assert.ok(Number.isFinite(row.vf) && row.vf > 0)
-    near(row.actual, Math.PI * row.n * row.d / 1000)
+    near(row.actual, Math.PI * row.n * (row.groove?.width ?? row.d) / 1000)
     near(row.vf, row.perRev * row.n)
     if (row.fz !== null) near(row.vf, row.fz * row.z * row.n)
     if (row.passes) near(row.dz * row.passes, row.depth)
@@ -38,11 +38,11 @@ function flagged(fields, max) {
 
 const metal = { group:'nonferrous', mat:'d16', machine:'light', d:'3', z:'2', kind:'alu', cut:'slot', cool:'air' }
 const own = { ...metal, mode:'own', units:'vc', rated:'180', charge:'0,04', ap:'0.5' }
-const steel = { seriesOK:true,coat:'mg', group:'steel', mat:'steel', machine:'rigid', kind:'steel', d:'6', z:'2', cool:'wet' }
+const steel = { catalog:true,coat:'mg', group:'steel', mat:'steel', machine:'rigid', kind:'steel', d:'6', z:'2', cool:'wet' }
 const plastics = { group:'plastic', mat:'acrylic', kind:'o', d:'3.175', z:'1', cut:'slot', cool:'air', coat:'bare' }
-const compression = { seriesOK:true,coat:'naco', group:'wood', mat:'ply', kind:'compression', d:'6', z:'2', cool:'vac',
-  edge:'both', depth:'6', up:'2', through:'0.2', length:'12', reach:'15' }
-const carbon = { machine:'medium', seriesOK:true,coat:'bare',step:'0.5',group:'carbon', mat:'cfrp', kind:'burr', rasp:'ten', d:'3.175', cool:'vac', extraction:true }
+const compression = { catalog:true,coat:'naco', group:'wood', mat:'ply', kind:'compression', d:'6', z:'2', cool:'vac',
+  edge:'both', depth:'5.8', up:'2', zero:'pad',pad:'4',through:'0.2', length:'12', reach:'15' }
+const carbon = { machine:'medium', catalog:true,coat:'bare',step:'0.5',group:'carbon', mat:'cfrp', kind:'burr', rasp:'ten', d:'3.175', cool:'vac' }
 
 test('Fresh state and Ø3 mm, two flutes, 24 000 rpm spindle', () => {
   const a = defaults()
@@ -127,7 +127,7 @@ test('D-034, D-052–053 and D-118–119 data stay tied to material and operatio
     ['alu', 3, 2, 'slot', 20000, 600, 3, 3],
     ['alu', 6, 2, 'side', 17500, 1400, 1.2, 9]
   ]) {
-    const fields = mat === 'alu' ? { ...metal, machine:'rigid', cool:'wet',seriesOK:true,coat:'bare' } : steel
+    const fields = mat === 'alu' ? { ...metal, machine:'rigid', cool:'wet',catalog:true,coat:'bare' } : steel
     const row = ok({ ...fields, mat, d:String(d), z:String(z), cut })
     assert.equal(row.n, n)
     near(row.vf, vf)
@@ -137,17 +137,25 @@ test('D-034, D-052–053 and D-118–119 data stay tied to material and operatio
   rejected({ ...steel, cut:'slot', z:'4' })
   rejected({ ...steel, machine:'light' })
   rejected({ ...steel, d:'6.35' })
+  const interpolated=ok({ ...steel, catalog:false, d:'6.35' })
+  assert.equal(interpolated.ref.estimate,true)
+  near(interpolated.n,Math.round(3400*6/6.35))
+  near(interpolated.fz,.025)
+  assert.equal(ok({ ...steel,catalog:false,z:'4' }).profile.type,'estimate')
+  rejected({ ...steel,coat:'bare' })
   flagged({ ...steel, cool:'air' })
 })
 
-test('Unverified slot trials no longer supply an automatic pair',()=>{
+test('Estimates replace unverified trials without masquerading as exact cards',()=>{
  for(const mat of ['pc','acrylic','extruded','pvc','pom','acp']){
-  const r=run({...plastics,mat})
-  assert.ok(r.invalid||r.ref.estimate)
+  const r=ok({...plastics,mat})
+  assert.equal(r.profile.type,'estimate')
+  assert.equal(r.ref.estimate,true)
+  rejected({...plastics,mat,catalog:true})
   assert.notEqual(r.vf,450)
  }
- near(ok({...plastics,seriesOK:true,d:'3',cut:'side'}).vf,300)
- flagged({...plastics,mat:'pc',entry:'axial',allowed:true,ramp:'80'})
+ near(ok({...plastics,catalog:true,d:'3',cut:'side'}).vf,300)
+ flagged({...plastics,mat:'pc',entry:'axial',ramp:'80'})
 })
 test('Wood geometry selection and first / final compression pass', () => {
   for (const [edge, kind] of [['top','down'], ['bottom','up'], ['both','compression']]) {
@@ -157,7 +165,10 @@ test('Wood geometry selection and first / final compression pass', () => {
   assert.equal(row.passes, 2)
   near(row.dz, 3)
   near(row.vf, 2794)
-  for (const fields of [{ up:'' }, { depth:'' }, { up:'3' }, { through:'2' }, { step:'1.5' }]) {
+  const unknownTransition=ok({ ...compression, up:'' })
+  near(unknownTransition.vf,2794)
+  assert.match(unknownTransition.notes.join(' '),/нижнего участка/)
+  for (const fields of [{ depth:'' }, { up:'3' }, { through:'2' }, { step:'1.5' }]) {
     flagged({ ...compression, ...fields })
   }
   flagged({ ...compression, depth:'6.1', up:'2.2' })
@@ -183,15 +194,17 @@ test('Carbon and glass rasp feeds convert in/min to mm/min once only', () => {
   near(flagged(carbon, 6100).vf, 228.6)
   rejected({ ...carbon, cut:'side' })
   rejected({ ...carbon, mat:'fr4' })
-  flagged({ ...carbon, extraction:false })
+  // Dust extraction is chosen through the coolant selector alone.
+  assert.equal(defaults().extraction,undefined)
+  near(ok({ ...carbon, extraction:false }).vf,457.2)
   flagged({ ...carbon, cool:'air' })
-  flagged({ ...carbon, entry:'axial', allowed:true, ramp:'100' })
+  flagged({ ...carbon, entry:'axial', ramp:'100' })
   const ownBurr = ok({ ...carbon, d:'3', mode:'own', units:'rpm', rated:'12000', charge:'600', ap:'1' }, 9000)
   near(ownBurr.vf, 450)
   assert.equal(ownBurr.fz, null)
 })
 
-test('Separate composite spiral rows and direct cut trial requiring a verified depth', () => {
+test('Composite rows retain their feed while a missing Z limit gets an explicit estimate', () => {
   const down = { ...carbon, coat:'cvd',kind:'down', d:'4', z:'2' }
   const row = ok(down)
   assert.equal(row.n, 7960)
@@ -205,14 +218,25 @@ test('Separate composite spiral rows and direct cut trial requiring a verified d
   near(glass.dz,0.5)
   near(glass.ae, 1.4)
   const trial = { ...carbon, rasp:'test',step:'' }
-  flagged(trial)
+  rejected(trial)
   rejected({ ...trial, step:'0.25' })
-  flagged({...down,mat:'gfrp',step:''})
+  const estimated=ok({...down,mat:'gfrp',step:''})
+  assert.equal(estimated.profile.catalogZ,null)
+  assert.equal(estimated.profile.adjusted,true)
+  assert.equal(estimated.ref.estimate,true)
+  near(estimated.dz,1)
+  near(estimated.n,3980)
+  near(estimated.vf,170)
+  rejected({...down,mat:'gfrp',step:'1.01'})
+  const family=ok({...trial,catalog:false})
+  assert.equal(family.profile.type,'estimate')
+  assert.equal(family.fz,null)
+  near(family.dz,.25*3.175)
   near(ok({...down,mat:'gfrp',step:'0.5'}).dz,0.5)
 })
 
 test('Only permitted ramps, with the selected entry feed and angle', () => {
-  const ramp = { ...steel, entry:'ramp', allowed:true, angle:'5', ramp:'127.5' }
+  const ramp = { ...steel, entry:'ramp', angle:'5', ramp:'127.5' }
   flagged({ ...ramp, ramp:'' })
   flagged({ ...ramp, ramp:'',angle:'89' })
   const row = ok(ramp)
@@ -220,13 +244,48 @@ test('Only permitted ramps, with the selected entry feed and angle', () => {
   near(row.run, 3 / Math.tan(Math.PI / 36))
   near(row.vertical, 127.5 * Math.sin(Math.PI / 36))
   near(ok({ ...ramp, ramp:'45' }).entryF, 45)
-  flagged({ ...ramp, allowed:false })
+  assert.equal(defaults().allowed,undefined)
+  near(ok({ ...ramp, allowed:false }).entryF,127.5)
   flagged({ ...ramp, angle:'90' })
   flagged({ ...ramp, angle:'0' })
   flagged({ ...ramp, entry:'helix',ramp:'' })
   flagged({ ...ramp, ramp:'400', feedMax:'300' })
-  flagged({ ...own, entry:'axial', allowed:true })
-  near(ok({ ...own, entry:'axial', allowed:true, ramp:'150' }).entryF, 150)
+  flagged({ ...own, entry:'axial' })
+  near(ok({ ...own, entry:'axial', ramp:'150' }).entryF, 150)
+})
+
+test('Sheet thickness, Z zero, and optional sacrificial material are independent',()=>{
+ for(const [zero,through,pad,travel,start,end] of [
+   ['bed','','',5.8,5.8,0],['top','0','',5.8,0,-5.8],
+   ['pad','0,2','4',6,5.8,-.2],['topPad','.2','4',6,0,-6]
+ ]){
+  const row=ok({...compression,zero,through,pad})
+  near(row.depth,travel)
+  near(row.plan.sheet,5.8)
+  near(row.plan.start,start)
+  near(row.plan.end,end)
+  near(row.plan.start-row.plan.end,travel)
+  near(row.dz,travel/2)
+ }
+ for(const zero of ['bed','top','oops'])rejected({...compression,zero})
+ for(const pad of ['','0','.1','.2','abc'])rejected({...compression,pad})
+ rejected({...compression,length:'5.9'})
+ rejected({...compression,through:'-0.2'})
+ const pocket=ok({...compression,path:'blind'})
+ near(pocket.plan.exit,0)
+ near(pocket.depth,5.8)
+ near(pocket.plan.end,-5.8)
+})
+
+test('Thickness plus exit respects exact flute length and blocks holder contact despite binary drift',()=>{
+ const cutter={...compression,kind:'up',catalog:false,coat:'bare',edge:'none',pad:'2'}
+ // 2.1 + .2 rounds up in binary. A flute exactly 2.3 mm long is sufficient.
+ const exact=ok({...cutter,depth:'2.1',through:'.2',length:'2.3',reach:'6'})
+ assert.equal(exact.depth,2.3)
+ // 3.3 + .3 rounds down. A reach exactly equal to travel still collides.
+ rejected({...cutter,depth:'3.3',through:'.3',length:'3.6',reach:'3.6'})
+ const clear=ok({...cutter,depth:'3.3',through:'.3',length:'3.6',reach:'3.601'})
+ assert.equal(clear.depth,3.6)
 })
 
 test('Cutting length, overhang, tool collision and invalid entries', () => {
@@ -287,13 +346,27 @@ test('Mode, coating and operation determine which source applies',()=>{
  near(calc({...brass,task:'side',cut:'side',coat:'dlc',d:'4'},24000).vf,800)
  near(calc({...brass,task:'side',cut:'side',coat:'bare',d:'4'},24000).vf,400)
  const plain={...defaults(),mat:'ply',group:'wood',kind:'straight',coat:'tac',d:'2',cool:'vac'}
- rejected(plain)
+ const straight=ok(plain)
+ assert.equal(straight.profile.type,'estimate')
+ near(straight.vf,900)
+ rejected({...plain,catalog:true})
  const tct={...plain,kind:'tct',z:'1',up:'0.4',depth:'1.5',step:'.75'}
- rejected(tct)
+ const knives=ok(tct)
+ assert.equal(knives.profile.type,'estimate')
+ near(knives.dz,.75)
+ near(knives.vf,450)
+ assert.equal(knives.passes,2)
+ rejected({...tct,catalog:true})
  rejected({...tct,up:'3',through:'0.1'})
  assert.ok(calc({...tct,up:'.8'},24000).issues.length>0)
- rejected({...plain,coat:'dlc'})
- assert.equal(coating({...tct,coat:'dlc'}).warning,'')
+ for(const job of [plain,tct]){
+  const selected={...job,coat:'dlc'}
+  const warning=coating(selected).warning
+  assert.ok(warning)
+  const r=flagged(selected)
+  assert.ok(r.issues.includes(warning))
+  near(r.fz,straight.fz)
+ }
 })
 test('Material, machine and cooling matrix',()=>{
  let total=0,supported=0
@@ -306,10 +379,18 @@ test('Material, machine and cooling matrix',()=>{
    total++
    assert.ok(advice(s)&&atlas[shapeKey(kind)])
    assert.ok(coating(s).text)
-   if(c.invalid){assert.ok(c.issues.length);continue}
+   if(group==='steel'&&machine!=='rigid'){
+    assert.equal(c.invalid,true)
+    assert.ok(c.issues.length)
+    continue
+   }
+   assert.ok(!c.invalid,JSON.stringify({group,mat,kind,machine,cut,cool,d,issues:c.issues}))
    supported++
    assert.ok(c.vf>0&&c.n>0&&c.n<=24000&&c.ae>0&&c.ae<=Number(d))
-   assert.ok(c.dz>0||c.issues.length>0)
+   assert.ok(c.dz>0)
+   assert.ok(cut==='slot'?c.ae===Number(d):c.ae<Number(d))
+   if(kind==='burr')assert.equal(c.fz,null)
+   else near(c.vf,c.n*c.fz*Number(s.z))
    assert.ok(!/undefined|NaN|https?:undefined/.test(origin(s,c)+compare(s,c)))
   }
  }
@@ -319,14 +400,19 @@ test('Material, machine and cooling matrix',()=>{
 
 test('Sources distinguish limits, depth estimates and unsupported finishes',()=>{
  assert.equal(ok({}).limiting,'шпиндель')
- assert.equal(ok({toolMax:'18000'}).limiting,'фреза или патрон')
+ assert.equal(ok({toolMax:'18000'}).limiting,'оснастка')
  assert.equal(ok({feedMax:'520'}).limiting,'подача осей')
  const light={...defaults(),task:'side',cut:'side'}
- near(ok(light).ae,.75)
- near(ok({...light,d:'1'}).ae,.25)
- near(ok({...light,d:'6'}).ae,1.5)
+ // Aluminium side milling is based on a 20% radial engagement.
+ near(ok(light).ae,.6)
+ near(ok({...light,d:'1'}).ae,.2)
+ near(ok({...light,d:'6'}).ae,1.2)
  assert.match(origin(defaults(),ok({})),/0,05 × 3 = 0,15 мм/)
  assert.ok(ok(light).ref.estimate)
+ const extrapolated=run({...metal,d:'16'})
+ assert.equal(extrapolated.profile.outside,true)
+ assert.match([...extrapolated.notes,...extrapolated.issues].join(' '),/экстраполяц|вне диапазона/)
+ assert.equal(ok({...metal,d:'12'}).profile.outside,false)
 })
 test('Pressure, face quality and chip exit are separate cut priorities',()=>{
  const sel=(group,mat,edge,path='through')=>toolsFor({...defaults(),mat,group,edge,path})[0]
@@ -339,8 +425,8 @@ test('Pressure, face quality and chip exit are separate cut priorities',()=>{
   assert.equal(sel(group,mat,'thin'),'down')
   assert.notEqual(sel(group,mat,'thin','blind'),'down')
  }
- const thin={seriesOK:true,...plastics,mat:'pc',kind:'down',coat:'naco'}
- const al={seriesOK:true,...metal,kind:'down',coat:'zrn',cool:'mql',d:'3.175',z:'1'}
+ const thin={catalog:true,...plastics,mat:'pc',kind:'down',coat:'naco'}
+ const al={catalog:true,...metal,kind:'down',coat:'zrn',cool:'mql',d:'3.175',z:'1'}
  near(ok(thin).vf,1778)
  near(ok(al).vf,889)
  for(const opt of [thin,al]){
@@ -350,17 +436,41 @@ test('Pressure, face quality and chip exit are separate cut priorities',()=>{
   rejected({...opt,d:'3'})
  }
 })
-test('Metric wood Z2/Z3 ramp, through exit and carbon confirmation',()=>{
- const job={...compression,entry:'ramp',allowed:true,angle:'2',coat:'naco',kind:'down'}
+test('Blind slots exclude downcut spirals but retain other cutter options',()=>{
+ for(const [group,mat,cool] of [
+  ['wood','ply','vac'],['plastic','pc','air'],['nonferrous','d16','mql'],['carbon','cfrp','vac']
+ ]){
+  const fields={...defaults(),group,mat,cool,d:'4',kind:'down',path:'blind'}
+  fields.z=autoZ(fields)
+  const permitted=toolsFor(fields)
+  assert.ok(permitted.length>0)
+  assert.ok(!permitted.includes('down'))
+  rejected(fields)
+  assert.ok(toolsFor({...fields,path:'through'}).includes('down'))
+  const side={...fields,cut:'side',task:'side'}
+  assert.ok(toolsFor(side).includes('down'))
+  const row=ok(side)
+  assert.ok(row.ae<row.d)
+ }
+})
+test('Metric wood Z2/Z3 ramp, through exit and carbon toolRow',()=>{
+ const job={...compression,entry:'ramp',angle:'2',coat:'naco',kind:'down'}
  near(ok({...job,d:'3',length:'8',reach:'10'}).entryF,1800)
  near(ok({...job,z:'3'}).entryF,2300)
  flagged({...job,z:'3'},9000)
- flagged({...compression,through:''})
+ const noExit=ok({...compression,through:'',zero:'bed'})
+ near(noExit.depth,5.8)
+ near(noExit.dz,2.9)
+ near(noExit.plan.end,0)
  flagged({...compression,through:'2.1'})
  ok({...compression,path:'blind',through:''})
  const copperClad={...carbon,mat:'fr4',rasp:'test',d:'1.5',step:'0.2',coat:'naco'}
- flagged(copperClad)
- rejected({...copperClad,foil:true})
+ rejected(copperClad)
+ const fr4=ok({...copperClad,catalog:false,coat:'bare'})
+ assert.equal(fr4.profile.basis,'fr4')
+ near(fr4.n,24000)
+ near(fr4.vf,810)
+ assert.equal(fr4.fz,null)
 })
 
 test('Reference links are isolated in sources.mjs, illustrations and photos are local',()=>{
@@ -375,12 +485,12 @@ test('Reference links are isolated in sources.mjs, illustrations and photos are 
 })
 test('Specific O-flute profiles by coating and diameter',()=>{
  for(const kind of ['down','o']){
-  const job={...defaults(),seriesOK:true,d:'4.7625',coat:'zrn',kind,z:'1',cool:'mql'}
+  const job={...defaults(),catalog:true,d:'4.7625',coat:'zrn',kind,z:'1',cool:'mql'}
   near(ok(job).vf,1397)
   near(ok(job).n,18000)
  }
  for(const kind of ['down','o']){
-  const job={...defaults(),...plastics,seriesOK:true,mat:'pc',z:'1',kind,coat:'naco',d:'6.35'}
+  const job={...defaults(),...plastics,catalog:true,mat:'pc',z:'1',kind,coat:'naco',d:'6.35'}
   near(ok(job).vf,3683)
   assert.ok(!coating(job).warning)
  }
@@ -429,23 +539,31 @@ test('Flute guide covers each choice and never alters the job',()=>{
 test('Z3 uncoated side cut is not copied from Z2 and not used for a slot',()=>{
  for(const [mat,kind] of [['d16','alu'],['brass','nonferrous'],['copper','nonferrous']]){
   for(const [d,n,f] of [[1,24000,470],[2,23900,930],[3,15900,930],[4,11900,930],[5,9500,930],[6,8000,940],[8,6000,940],[10,4800,940],[12,4000,940]]){
-   const input={...metal,seriesOK:true,mat,kind,d:String(d),z:'3',coat:'bare',cut:'side'}
-   const r=flagged(input)
+   const input={...metal,catalog:true,mat,kind,d:String(d),z:'3',coat:'bare',cut:'side'}
+   const r=ok(input)
+   assert.equal(r.ref.estimate,true)
+   assert.equal(r.profile.adjusted,true)
+   near(r.dz,d)
+   near(r.vf,f)
    assert.equal(r.profile.upperOnly,true)
    const ready=ok({...input,step:'0.05'})
    assert.equal(ready.n,n)
    near(ready.vf,f)
    near(ready.ae,.2*d)
+   near(ready.dz,.05)
    assert.notEqual(run({...input,cut:'slot'}).profile?.upperOnly,true)
   }
  }
- rejected({...metal,z:'4'})
+ const z4=ok({...metal,z:'4'})
+ assert.equal(z4.profile.type,'estimate')
+ near(z4.vf,2400)
+ rejected({...metal,z:'4',catalog:true})
  rejected({...plastics,z:'2',mode:'own',rated:'150',charge:'0.05',ap:'0.4'})
  ok({...plastics,kind:'plastic',z:'2',mode:'own',rated:'150',charge:'0.05',ap:'0.4'})
 })
 test('Z3 compression uses the tested series and its rounded ramp feed',()=>{
  for(const [d,f,ramp,mf,mr] of [[3.175,80,27,160,54],[6,170,57,330,110],[6.35,170,57,330,110],[9.525,300,100,400,133],[12,350,117,450,150],[12.7,350,117,450,150]]){
-  const tool={...compression,entry:'ramp',allowed:true,angle:'2',coat:'naco',d:String(d),length:'6',reach:'8',up:'.4',depth:'3',z:'3'}
+  const tool={...compression,entry:'ramp',angle:'2',coat:'naco',d:String(d),length:'6',reach:'8',up:'.4',depth:'3',z:'3'}
   for(const [mat,ipm,entry] of [['ply',f,ramp],['mdf',mf,mr]]){
    const r=ok({...tool,mat})
    near(r.vf,ipm*25.4)

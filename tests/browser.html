@@ -29,6 +29,8 @@ if(top===self){
   const test=name=>{
    stage=name
    const body=$('dialog[open]')||d.body
+   check(!d.querySelector('input[type=checkbox]'),'no confirmations')
+   check(!d.querySelector('a[href^="http"]'),'external link')
    check(d.documentElement.scrollWidth<=width+1,'page overflow '+d.documentElement.scrollWidth)
    check(!/NaN|undefined|Infinity/.test(body.innerText),'number')
    for(const el of body.querySelectorAll('button, .field, .stepTitle, .metric, .inner, .stack, .diagram, .resultLine, .caption, .warning, .subline, .equation, .recs, .optional, b, strong, h2, h3')){
@@ -39,11 +41,37 @@ if(top===self){
   try{
    await d.fonts.ready
    test('main');helps()
+   for(const [group,mat] of [['plastic','pc'],['wood','ply']]){
+    click('#reset');input('#m-group',group);input('#m-mat',mat)
+    click('.stepTitle[data-page="2"]');input('#m-d','6')
+    check(!$('#m-toolMax'),'no duplicate spindle input')
+    click('.stepTitle[data-page="3"]');input('#m-depth','6')
+    check($('#m-zero').value==='bed'&&$('#zPosition').textContent.includes('конец реза Z0'),'bed')
+    check($('#depth').textContent==='3'&&$('#depthTitle').textContent.includes('2 прох.'),'light slot')
+    check($('#rpm').textContent.replace(/\s/g,'')==='18000','rpm below spindle limit')
+    click('.stepTitle[data-page="1"]')
+    input('#m-machine','medium')
+    check($('#depth').textContent==='3','even medium passes')
+    for(const panel of all('#millInputs details'))panel.open=true
+    test('machine examples')
+    input('#m-toolMax','11000')
+    check($('#rpm').textContent.replace(/\s/g,'')==='11000'&&$('#rpmReason').textContent.includes('оснастка'),'holder limit')
+    input('#m-toolMax','')
+    click('.stepTitle[data-page="1"]');input('#m-machine','heavy')
+    check($('#depth').textContent==='6'&&$('#depthTitle').textContent.includes('1 прох.'),'heavy slot')
+    click('.stepTitle[data-page="3"]');input('#m-zero','pad');input('#m-through','0,2')
+    check($('#copy').disabled,'pad required')
+    input('#m-pad','10')
+    check($('#depth').textContent==='3,1'&&$('#zPosition').textContent.includes('Z-0,2'),'spoilboard')
+    input('#m-zero','top');check($('#zPosition').textContent.includes('Z-6'),'zero on top')
+    test('Z0 '+mat)
+   }
+   click('#reset')
    check($('#vf').textContent==='1200'||$('#vf').textContent.replace(/\s/g,'')==='1200','D16 '+$('#vf').textContent)
    click('#openGuide');click('#drillPage');click('#millPage');test('book');close()
    for(const id of ['trial','quality','math','atlas','coating','samples']){
     click('[data-open='+id+']');test(id)
-    if(id==='quality')for(const b of all('#qualityBody button')){click(b);click('#qualityBody input');test(id)}
+    if(id==='quality')for(const b of all('#qualityBody .qz-tabs button')){click(b);click('#qualityBody .qz-compare button');test(id)}
     if(id==='atlas'||id==='coating'||id==='samples'){
      const sel='#'+id+'Body select'
      for(const o of [...$(sel).options]){
@@ -53,11 +81,11 @@ if(top===self){
      if(id==='coating'){
       input('.coatSearch input','xzqq');check(!$(sel).options.length&&$('#coatingBody .confirmCoat').hidden,'no match')
       input('.coatSearch input','TiB2');check($(sel).value==='tib2','subscripts')
-      input('.coatSearch input','');input(sel,'alcrn','change')
-      check(!!$('#coatingBody .coatSource')&&$('#coatingBody .finishInfo p').textContent.length>20,'source and description')
+      input('.coatSearch input','');input(sel,'tib2','change')
+      check(!$('#coatingBody a[href]')&&$('#coatingBody .finishInfo p').textContent.length>20,'source and description')
       click('#coatingBody .confirmCoat')
       click('.stepTitle[data-page="2"]')
-      check($('#m-coat').value==='alcrn'&&!!$('#m-rated')&&$('#copy').disabled,'passport finish')
+      check($('#m-coat').value==='tib2'&&!$('#m-rated')&&!$('#copy').disabled,'coating auto')
       click('#reset');click('[data-open=coating]')
       for(const b of all('#coatingBody .coatMini'))click(b)
       for(const b of all('#coatingBody .slideArrow'))if(!b.disabled)click(b)
@@ -86,7 +114,7 @@ if(top===self){
      test('manual');helps()
     }
     if(j===3){
-     input('#m-depth','2,5');input('#m-entry','ramp');input('#m-angle','5');input('#m-ramp','120');click('[data-k=allowed]')
+     input('#m-depth','2,5');input('#m-entry','ramp');input('#m-angle','5');input('#m-ramp','120')
      test('ramp');check(!$('#copy').disabled,'ramp ready')
      click('#copy');await wait(40)
      check($('#copy').textContent.includes('скопирован')||$('#fallback').open&&$('#fallback textarea').value.includes('мм/мин'),'copy')
@@ -97,15 +125,16 @@ if(top===self){
    click('#reset');input('#m-edge','room');click('.pickCard .grooveGuide summary')
    check($('.pickCard .grooveGuide').open&&all('.pickCard .grooveRow').length===3,'U guide');test('U guide')
    click('.stepTitle[data-page="2"]')
-   check($('#m-kind').value==='u'&&$('#m-z').value==='1'&&!!$('#m-rated')&&$('#copy').disabled,'U manual')
+   check($('#m-kind').value==='u'&&$('#m-z').value==='1'&&!$('#m-rated')&&!$('#copy').disabled,'U auto')
+   click('[data-choice=mode][value=own]')
    input('#m-rated','100');input('#m-charge','0,03');input('#m-ap','0,1')
    check(!$('#copy').disabled,'U ready')
    click('#reset');input('#m-group','wood');input('#m-mat','mdf');input('#m-edge','chips')
    click('.stepTitle[data-page="2"]');check($('#m-kind').value==='vf'&&!$('#m-tip'),'V flute')
-   input('#chooseSeries','0');click('[data-k=seriesOK]');click('.stepTitle[data-page="3"]');input('#m-step','1')
+   input('#chooseSeries','0');click('.stepTitle[data-page="3"]');input('#m-step','1')
    check($('#vf').textContent.replace(/\s/g,'')==='2286'&&!$('#copy').disabled,'V flute ready');test('V guide')
    click('#reset');input('#m-group','wood');input('#m-mat','soft');input('#m-task','engrave')
-   click('.stepTitle[data-page="2"]');input('#chooseSeries','0');click('[data-k=seriesOK]');click('.stepTitle[data-page="3"]')
+   click('.stepTitle[data-page="2"]');input('#chooseSeries','0');click('.stepTitle[data-page="3"]')
    input('#m-depth','1,2');test('V');check(!$('#copy').disabled,'V ready')
    click('#reset');input('#m-group','carbon');click('.stepTitle[data-page="2"]');input('#chooseSeries','0');test('core')
    click('#reset');click('.nextRow .next');click('.nextRow button');check(!!$('#m-group'),'back')
