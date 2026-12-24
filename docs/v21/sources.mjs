@@ -26,8 +26,13 @@ export const sources={
  ],
  "straight": [
   "Amana · прямые TCT",
-  "18 000 об/мин. По артикулу, диаметру, Z и материалу. Глубина таблицы D.",
+  "18 000 об/мин. По артикулу, диаметру, Z и материалу. Глубина таблицы D. Для МДФ исключены противоречивые строки 45100, 45102 и 45104.",
   "https://www.amanatool.com/pub/media/productattachments/Carbide-Tipped-Straight-Plunge-Speed-Chart_v6.pdf"
+ ],
+ "shopbot": [
+  "ShopBot · Onsrud 48-005",
+  "Стр. 9–11. Прямая с V-канавкой, Ø6,35 мм, Z1. Твёрдая древесина и МДФ на стр. 10, ЛДСП на стр. 11. Стартовые обороты ShopBot и нижняя граница подачи на зуб для глубины 1D. Ширину паза подтвердите отдельно.",
+  "https://shopbottools.com/wp-content/uploads/2024/01/FeedsandSpeeds.pdf#page=10"
  ],
  "insert": [
   "Amana · V со сменной пластиной",
@@ -241,6 +246,11 @@ const reading={
   "USDA · древесные плиты",
   "https://research.fs.usda.gov/treesearch/37421"
  ],
+ "27": ["Fullerton 3242 · прямая Z2 для латуни и бронзы","https://fullertontool.com/products/end-mills/3242-straight-flute"],
+ "28": ["LMT Onsrud · раскрой поликарбоната","https://onsrud.com/articles/Routing-Polycarbonate-Material.asp"],
+ "29": ["Norplex-Micarta · обработка текстолитов","https://www.norplex-micarta.com/wp-content/uploads/2017/07/Fab_Guide.pdf#page=2"],
+ "30": ["Harvey Tool · прямые фрезы для композитов","https://www.harveytool.com/products/material-specific-end-mills/composites/straight-flute"],
+ "31": ["DATRON · мелкозубая фреза с X.CEED","https://shop.datron.com/product/coated-micro-toothed-end-mill/0068164/"],
  "26": [
   "OSHA · защита от пыли",
   "https://www.osha.gov/otm/section-3-health-hazards/chapter-1"
@@ -248,9 +258,9 @@ const reading={
 }
 const materials={
  soft:[0,3],hard:[1,3],dense:[2,3],ply:[4,6],osb:[5,25],mdf:[7,8],ldsp:[25,6],hpl:[25,6],
- cfrp:[10,11,26],gfrp:[10,26],fr4:[26,10],phenolic:[26],
- d16:[13,14,15],alu:[14,15],wrought:[14,15],cast:[15],copper:[16],brass:[16],bronze:[16],
- steel:[17,18],alloy:[17,18],inox:[17,19],pc:[22,20],acrylic:[21,20],extruded:[21,20],pa:[23,20],
+ cfrp:[10,11,26,30],gfrp:[10,26,30],fr4:[26,10,31],phenolic:[26,29],
+ d16:[13,14,15],alu:[14,15],wrought:[14,15],cast:[15],copper:[16],brass:[16,27],bronze:[16,27],
+ steel:[17,18],alloy:[17,18],inox:[17,19],pc:[22,20,28],acrylic:[21,20],extruded:[21,20],pa:[23,20],
  pom:[20],pvc:[20],pe:[20],pp:[20],abs:[20],acp:[24]
 }
 export function materialLinks(id){

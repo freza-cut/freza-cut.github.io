@@ -31,7 +31,13 @@ export function setTask(s,key){
  s.edge=key==='laminate'?'both':'none'
  s.depth='';s.included='90';s.tip='0'
 }
+// ShopBot 13642 is a straight, carbide-tipped cutter. Its V is the chip
+// flute, not a conical engraving tip. The chart gives no radial engagement.
+const shopbotMaterials={mdf:'МДФ',hard:'твёрдая древесина',dense:'твёрдая древесина',ldsp:'ЛДСП'}
+const shopbotSlot=s=>s.group==='wood'&&s.task==='slot'&&s.cut==='slot'&&Object.hasOwn(shopbotMaterials,s.mat)
 export function directOnly(s){
+ if(s.kind==='u')return true
+ if(s.kind==='vf')return !shopbotSlot(s)||!['unknown','bare'].includes(s.coat)
  return ['face','radius','tct','rough'].includes(s.kind)||['fr4','phenolic','osb','acp'].includes(s.mat)||s.group==='carbon'&&['compression','straight'].includes(s.kind)||s.kind==='straight'&&(s.cut==='side'||['ldsp','hpl'].includes(s.mat))||s.kind==='straight'&&s.group!=='wood'||
   s.kind==='v'&&s.group!=='wood'||s.kind==='ball'&&(s.mat!=='soft'||s.machine!=='light')
 }
@@ -44,11 +50,23 @@ export function woodRow(s){
  if(s.group!=='wood'||s.mode==='own'||!['unknown','bare'].includes(s.coat))return null
  const d=readLength(s.d||''),z=readLength(s.z||''),a=readLength(s.included||''), t=readLength(s.tip||'')
  const m=s.mat,panel=m==='mdf',soft=m==='soft',slot=s.cut==='slot'
+ if(s.kind==='vf'){
+  if(!shopbotSlot(s)||d!==6.35||z!==1||s.coat!=='bare')return null
+  const ldsp=m==='ldsp'
+  // Lower limit of .005–.007 or .006–.008 inches per tooth, Z1.
+  const n=18000,fz=(ldsp?.006:.005)*25.4
+  return {
+   label:'Onsrud 48-005 · прямая с напайкой, Ø6,35 мм, Z1, без покрытия. Материал — '+shopbotMaterials[m]+'. Проверил допустимость паза на всю ширину 6,35 мм для этой установки.',
+   source:'ShopBot 13642 · Onsrud 48-005',oil:['vac'],n,f:n*fz,ae:d,
+   ap:null,verifiedStep:true,catalogZ:d,
+   notice:'ShopBot, стр. '+(ldsp?'11':'10')+'. Стартовые 18 000 об/мин и нижняя граница '+(ldsp?'0,1524–0,2032':'0,127–0,1778')+' мм/зуб. Таблица дана для глубины 1D, ширина реза и вход не указаны. Задайте проверенный шаг по Z.'
+  }
+ }
  if(!['soft','hard','dense','mdf','ply'].includes(m))return null
  const base={oil:['vac']}
  if(s.kind==='straight'&&slot){
   const row=straight.find(([size,teeth])=>d===size&&z===teeth)
-  if(!row)return null
+  if(!row||panel&&z===1)return null
   return {...base,label:row[2]+' · прямая с напайками',source:'Прямая TCT · '+row[2],n:18000,f:row[3]*(panel?2:1)*25.4,ae:d,ap:null,verifiedStep:true,catalogZ:d,notice:'Паз на ширину фрезы. В таблице этой серии глубина равна диаметру. Укажите рабочий шаг для своей установки.'}
  }
  if(s.kind==='v'&&slot&&t===0){
@@ -72,9 +90,12 @@ export function taskProfile(s){
  const row=woodRow(s)
  if(row){
   if(!s.seriesOK)return {error:'На шаге 3 сверьте фрезу с описанием или выберите «Свой режим».'}
+  if(s.kind==='vf'&&readLength(s.depth||'')>22.225)return {error:'Глубина превышает рабочую длину Onsrud 48-005 (22,225 мм). Уменьшите глубину или выберите другую фрезу.'}
   return row
  }
- const explain={straight:'У прямых ножей другой отвод стружки.',v:'Нужны данные именно для этого угла, диаметра и материала.',ball:'Для сферы важны глубина и шаг между дорожками.',face:'Уточните предел оборотов корпуса и пластин.',radius:'Нужны данные фрезы с этим радиусом.'}
+ if(s.kind==='vf'&&shopbotSlot(s))return {error:'Подбор только для Onsrud 48-005, Ø6,35 мм, Z1 без покрытия. На шаге 3 выберите её из справочника или введите свой режим.'}
+ if(s.kind==='straight'&&s.mat==='mdf'&&readLength(s.z)===1)return {error:'В таблице Amana для прямых Z1 по МДФ данные расходятся. На шаге 3 выберите «Свой режим» и укажите проверенные значения.'}
+ const explain={u:'Для U-канавки нужны данные конкретной серии.',vf:'Для этой V-канавки и материала нет проверенной строки.',straight:'У прямых ножей другой отвод стружки.',v:'Нужны данные именно для этого угла, диаметра и материала.',ball:'Для сферы важны глубина и шаг между дорожками.',face:'Уточните предел оборотов корпуса и пластин.',radius:'Нужны данные фрезы с этим радиусом.'}
  return {error:(explain[s.kind]||'Нет подходящей строки.')+' Выберите «Свой режим» на шаге 3.'}
 }
 export function vSize(s,d,h){
@@ -90,6 +111,7 @@ export function presets(s){
  const list=[]
  const add=(d,z,label,extra={})=>list.push({d:String(d).replace('.',','),z:String(z),label,coat:'unknown',...extra})
  if(directOnly(s))return []
+ if(s.kind==='vf')add(6.35,1,'Onsrud 48-005 · Ø6,35 · Z1 · V-канавка',{coat:'bare'})
  if(s.kind==='burr'&&['cfrp','gfrp'].includes(s.mat))for(const d of [3.175,6.35,9.525,12.7,19.05])add(d,1,'CoreHog CFRP-002 · Ø'+String(d).replace('.',','),{rasp:'core'})
  if(s.kind==='v'&&s.group==='wood'){
   if(s.mat==='soft'&&s.machine==='light'){

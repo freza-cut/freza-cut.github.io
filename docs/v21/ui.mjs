@@ -2,8 +2,10 @@ import {referencePanel,sources} from './sources.mjs'
 import {names as ops,jobList,setTask,special,directOnly,confirmation,presets} from './jobs.mjs'
 import {fiber} from './composites.mjs'
 import {thumbnail,showSamples} from './samples.mjs'
+import {coatCatalog} from './coat-data.mjs'
 import {coats,coating} from './coats.mjs'
-import {calc,defaults,toolsFor,materials,machines,autoZ,edges,entries,coolants,fmt,dust,label,caution} from './mill.mjs'
+import {calc,defaults,toolsFor,materials,machines,autoZ,priorities,entries,coolants,fmt,dust,label,caution} from './mill.mjs'
+import {grooveGuide} from './grooves.mjs'
 import {photo,shapeKey} from './atlas.mjs'
 import {block,fraction,unit} from './display.mjs'
 import {advice,toolTitle} from './advice.mjs'
@@ -55,16 +57,16 @@ export function initMill(update,draw){
   return `<div class="visual pickCard"><button class="photoButton" data-open="atlas" aria-label="Открыть виды фрез"><img class="toolView ${s.kind}" src="${photo(s.kind)}" alt="Пример формы фрезы"></button>
    <div><h3>${toolTitle(s)}</h3><strong class="toolStock">${substrate(s)}</strong><p id="whyTool">${esc(advice(s))}</p>
    <div class="zlinks">${textLink('atlas','Виды фрез')}${page===0?textLink('flutes','Число зубьев'):''}</div></div>
-   <div class="suggestions" id="suggestions"></div></div>`
+   ${grooveGuide(s.kind)}<div class="suggestions" id="suggestions"></div></div>`
  }
  function section(){
   const wood=s.group==='wood',comp=s.group==='carbon',burr=s.kind==='burr',own=s.mode==='own',vc=!rpmOnly(s)&&s.units==='vc'
   const direct=!special(s)&&(wood||['plastic','nonferrous'].includes(s.group))
   const operationPick=pick('task','Операция',jobList(s),true)
-  const priorities=wood?(s.path==='blind'?{none:edges.none,top:edges.top,thin:edges.thin}:edges):{none:edges.none,thin:edges.thin}
+  const choices=priorities(s)
   if(page===0)return pair(pick('group','Материал',groups),pick('mat','Вид заготовки',materials[s.group][1],true))+thumbnail(s.mat)+
    (direct?pair(operationPick,pick('path','Глубина реза',{through:'Насквозь',blind:'Не насквозь'})):operationPick)+
-   (direct&&(wood||s.path==='through'||s.group==='plastic'&&['pc','acrylic','extruded'].includes(s.mat))?pick('edge','Что важнее',priorities):'')+
+   (direct&&Object.keys(choices).length>1?pick('edge','Что важнее',choices):'')+
    (comp?warn(s.mat==='cfrp'?dust:'Не сдувайте пыль. Уточните состав связующего. Обязателен отвод вредной пыли в зоне реза.'):s.group==='steel'&&s.machine!=='rigid'?warn('Для стали нужен станок с допуском на её обработку.'):'')+picture()+'<div id="setupAlert"></div>'
   if(page===1)return pick('machine','Конструкция станка',machines,true)+hint(machineHints[s.machine])+`<div id="millLimit"></div>`+
    optional('Ограничения осей и шпинделя',pair(input('min','Мин. обороты','об/мин'),input('feedMax','Макс. подача','мм/мин'))+hint('По желанию. Укажите максимальную рабочую подачу осей.'),s.min||s.feedMax)+
@@ -121,6 +123,7 @@ export function initMill(update,draw){
   if(s[key]===value)return
   const oldKind=s.kind
   s[key]=value
+  if(key==='kind'&&['room','chips'].includes(s.edge)&&toolsFor(s)[0]!==value)s.edge='none'
   if(key==='kind'||key==='rasp'||key==='coat')s.extraction=false
   if(key!=='entry')s.seriesOK=false
   if(key==='task'){setTask(s,value);key='cut'}
@@ -153,7 +156,7 @@ export function initMill(update,draw){
   }
   if(['group','mat','kind','path','cut','edge'].includes(key))s.entry='none'
   if(key==='mode')s.step=s.rated=s.charge=s.ap=s.ae=''
-  if(directOnly(s))s.mode='own'
+  if(directOnly(s)||key==='coat'&&coatCatalog[value]?.manual)s.mode='own'
   s.allowed=false;s.angle=s.ramp=''
   paint()
   update()
@@ -234,7 +237,7 @@ export function initMill(update,draw){
   }
   if($('whyTool'))set('whyTool',advice(s))
   const coat=coating(s)
-  if($('coatText'))set('coatText',coat.text)
+  if($('coatText'))set('coatText',coat.warning&&!coat.text.includes(coat.warning)?coat.text+' '+coat.warning:coat.text)
 
   const {invalid,issues,notes,profile:p,d,n,vf,side,z,ae,dz,fz,perRev,passes,entryF,vertical,run}=c
   const pending=issues.length>0
@@ -308,7 +311,7 @@ export function initMill(update,draw){
   const current=toolsFor(s).find(k=>shapeKey(k)===shape)
   const fallback=toolsFor({...s,task:'slot',cut:'slot'}).find(k=>shapeKey(k)===shape)
   if(!task&&!current&&!fallback)return null
-  const next=s.kind===current?s.task:task||(current?s.task:'slot')
+  const next=current?s.task:task||'slot'
   return {title:'Выбрать · '+ops[next],apply(){
    page=2
    if(s.task!==next)change('task',next)

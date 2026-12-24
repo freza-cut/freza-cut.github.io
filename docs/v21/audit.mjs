@@ -28,6 +28,7 @@ export function evidence(s,c){
   return {id:metal?'zrn':'poly',label:'Amana '+sku+' · '+name,coat:metal?'zrn':'naco'}
  }
  if(s.group==='carbon')return {id:s.kind==='down'?'kor':s.rasp==='core'?'core':s.coat==='naco'?'nano':'bare'}
+ if(s.kind==='vf')return {id:'shopbot'}
  if(confirmation(s))return {id:s.kind==='straight'?'straight':name.includes('RC-')?'insert':'idc'}
  if(name.startsWith('Группа'))return {id:'step',estimate:true}
  if(p.n)return {id:'esa',label:'ESATEC · '+name+' · '+p.notice,coat:s.coat==='dlc'?'dlc':'bare'}
@@ -52,7 +53,7 @@ export function review(s,c){
   if(s.machine==='light'&&(!s.min||!s.feedMax||!s.length||!s.reach||!s.toolMax))c.issues.push('Лёгкий портал и композит. Задайте минимум оборотов, предел подачи, допуск оборотов фрезы, заточку и вылет. Проверьте жёсткость крепления.')
   if(ref?.id==='kor')c.notes.unshift('KORLOY рекомендует мокрую обработку под давлением с очищенной водой. Сухой рез с вытяжкой требует отдельного допуска.')
  }
- if(s.kind==='down'&&s.path==='blind'&&!c.side&&!c.manual)c.issues.push('Для глухого паза фрезой вниз нужны свои данные и проверенный отвод стружки.')
+ if((s.kind==='down'||s.kind==='burr'&&s.rasp==='core')&&s.path==='blind'&&!c.side&&!c.manual)c.issues.push('Для глухого паза фрезой вниз нужны свои данные и проверенный отвод стружки.')
 
  if(s.kind==='v')c.notes.push('Скорость приведена по внешней кромке на последнем проходе. У вершины и на первых проходах она ниже.')
  if(s.kind==='ball'&&c.dz){
@@ -63,7 +64,7 @@ export function review(s,c){
   c.notes.unshift('Расчёт Dэфф для сферы предполагает плоское дно, ось перпендикулярна поверхности. На рельефе контакт меняется, шаг строк не равен ширине контакта.')
  }
  if(s.kind==='face'||s.kind==='radius')c.notes.unshift('Скорость номинальная. При неполном контакте проверьте рабочий диаметр по чертежу инструмента.')
- if(s.entry==='axial'&&['face','tct','v','down','compression'].includes(s.kind))c.issues.push('Для этой формы вертикальный вход не рассчитывается. Проверьте возможность входа с края.')
+ if(s.entry==='axial'&&['face','tct','v','vf','down','compression'].includes(s.kind))c.issues.push('Для этой формы вертикальный вход не рассчитывается. Проверьте возможность входа с края.')
  if(s.entry==='ramp'&&(!(c.run>0)||!Number.isFinite(c.run)||c.run>1e7||c.run<1e-6))c.issues.push('Проверьте угол и длину наклонного входа.')
  if(s.entry==='ramp'&&c.limited&&p.ratio&&!s.ramp)c.issues.push('После ограничения оборотов укажите подачу рампы для новых оборотов.')
  if(c.entryF&&c.entryF<.001)c.issues.push('Слишком малая подача входа. Проверьте единицы.')

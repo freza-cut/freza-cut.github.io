@@ -5,6 +5,7 @@ import {trial} from './trial.mjs'
 import {initQuality} from './quality.mjs'
 import {showCoat} from './finishes.mjs'
 import {fmt} from './mill.mjs'
+import {grooveGuide,stockGuide} from './grooves.mjs'
 const $=id=>document.getElementById(id)
 export function origin(s,c){
  if(!c||c.invalid||c.manual)return ''
@@ -35,6 +36,8 @@ function showTool(k,anim=false,selectTool){
  ${action?'<button class="confirmCoat atlasApply" type="button">'+action.title+' →</button>':selectTool?'<p class="subline">Для текущей заготовки эта форма не предлагается. Смените материал на шаге 1.</p>':''}
  <dl class="toolFacts"><div><dt>Заготовка</dt><dd>${a.stock}</dd></div><div><dt>Режущая часть</dt><dd>${a.base}</dd></div></dl>
  ${compresses(k)?useCompression(k):`<div class="caption"><strong>${a.use}</strong><p>${a.why}</p><p class="note">${a.avoid}</p></div>`}
+ ${grooveGuide(k)}
+ ${stockGuide(k)}
  <button data-open="flutes" class="textLink" aria-haspopup="dialog">Как выбрать число зубьев ›</button>
  <details><summary>Как понять направление?</summary><p>«Вверх» означает к хвостовику, «вниз» — к торцу при штатном вращении. На упаковке ищите Upcut, Downcut или Compression. Попутный и встречный проходы описывают движение вдоль кромки. Направление отвода задаёт сама фреза.</p></details>`
  if(action)r.querySelector('.atlasApply').onclick=()=>{

@@ -1,5 +1,5 @@
 import {validateChoice,review} from './audit.mjs'
-import {special,taskProfile,vSize} from './jobs.mjs'
+import {special,jobList,taskProfile,vSize} from './jobs.mjs'
 import {fiber,fiberProfile} from './composites.mjs'
 import {rigid} from './rigid.mjs'
 import {spiralRow} from './spirals.mjs'
@@ -12,33 +12,61 @@ const materials={
  steel:['Стали',{steel:'Углеродистая · S50C',alloy:'Легированная · SCM / SKD',inox:'Нержавеющая · SUS'}]
 }
 const machines={light:'Лёгкий портал',medium:'Усиленный портал',heavy:'Промышленный портал',rigid:'Жёсткий обрабатывающий центр'}
-const edges={none:'Вывести стружку',thin:'Меньше поднимать лист',top:'Чистый верх',bottom:'Чистый низ',both:'Обе кромки'}
+const edges={none:'Вывести стружку',thin:'Меньше поднимать лист',top:'Чистый верх',bottom:'Чистый низ',both:'Обе кромки',room:'Вместительная канавка · U',chips:'Короткая стружка · V'}
 const coolants={air:'Обдув воздухом',mql:'Масляный туман · MQL',wet:'Жидкая СОЖ',dry:'Всухую · без обдува',vac:'Сухой рез с вытяжкой'}
 const entries={none:'Без расчёта входа',open:'С края или из отверстия',ramp:'Вниз по наклонной прямой',helix:'По кругу с углублением',axial:'Вертикально вниз'}
 const defaults=()=>({task:'slot',group:'nonferrous',mat:'d16',machine:'light',path:'through',edge:'none',kind:'alu',d:'3',z:'2',cut:'slot',cool:'air',entry:'none',mode:'auto',units:'vc',depth:'',length:'',reach:'',min:'',feedMax:'',toolMax:'',up:'',angle:'',ramp:'',step:'',rated:'',charge:'',ap:'',ae:'',through:'',allowed:false,extraction:false,coat:'unknown',rasp:'ten',seriesOK:false,tip:'0',included:'90'})
 const label=s=>materials[s.group][1][s.mat]
 const fmt=(x,p=4)=>Number(x).toLocaleString('ru-RU',{maximumFractionDigits:x>0&&x<10**(-p)?10:p}).replace(/\u00a0/g,'\u202f')
-function toolsFor(s){
+// The selector, atlas, priorities and validation share one eligibility list.
+function compatible(s){
+ const {group:g,mat:m}=s
+ if(!Object.hasOwn(materials[g]?.[1]||{},m)||!Object.hasOwn(jobList(s),s.task||'slot'))return []
  if(special(s))return [special(s)]
- if(s.group==='steel')return ['steel','rough','radius']
- if(s.group==='carbon'){
-  if(['fr4','phenolic'].includes(s.mat))return ['burr','compression','straight']
+ if(g==='steel')return ['steel','rough','radius']
+ if(g==='carbon'){
+  if(m==='phenolic')return ['burr','straight']
+  if(m==='fr4')return ['burr','down','straight']
   const rasp=s.cut==='slot'&&[3,3.175,4.7625,6,6.35,9.525,12.7].includes(readLength(s.d||''))
   return rasp?['burr','down','compression','straight']:['down','burr','compression','straight']
  }
- const press=s.edge==='thin'||s.edge==='top'
- if(s.group==='wood'){
-  const primary=s.path!=='blind'&&s.edge==='both'?'compression':press?'down':'up'
-  return [...new Set([primary,'up','down','compression','straight','tct','rough'])]
+ if(g==='wood'){
+  const list=['up','down','compression','straight']
+  if(['ply','mdf','ldsp','hpl'].includes(m))list.push('tct')
+  if(!['osb','hpl'].includes(m))list.push('rough')
+  if(['hard','dense','mdf','ldsp','ply'].includes(m))list.push('vf')
+  return list
  }
- if(s.group==='plastic')return press?(s.path==='blind'?['straight','o','down','plastic']:['down','o','plastic','straight']):['o','plastic','down','straight']
- const copper=['copper','brass','bronze'].includes(s.mat)
- const list=copper?['nonferrous','o','down']:['alu','o','down','rough']
- return press&&s.path!=='blind'?['down',...list.filter(x=>x!=='down')]:list
+ if(g==='plastic'){
+  if(m==='acp')return ['o']
+  const list=['o','plastic','down','straight']
+  if(['acrylic','extruded','pvc'].includes(m))list.push('vf')
+  return list
+ }
+ if(m==='copper')return ['nonferrous','u']
+ if(['brass','bronze'].includes(m))return ['nonferrous','straight']
+ if(m==='cast')return ['alu','rough']
+ return ['alu','o','u','down','rough']
+}
+export function priorities(s){
+ const list=compatible(s),options={none:edges.none}
+ if(list.includes('down')&&s.group!=='carbon'&&(s.path!=='blind'||s.group==='wood'||['pc','acrylic','extruded'].includes(s.mat)))options.thin=edges.thin
+ if(s.group==='wood'&&!special(s)){
+  options.top=edges.top
+  if(s.path!=='blind')Object.assign(options,{bottom:edges.bottom,both:edges.both})
+ }
+ if(list.includes('u'))options.room=edges.room
+ if(list.includes('vf'))options.chips=edges.chips
+ return options
+}
+function toolsFor(s){
+ const list=compatible(s)
+ const first=({room:'u',chips:'vf',both:s.path!=='blind'?'compression':'',thin:s.path==='blind'&&s.group!=='wood'?'straight':'down',top:'down'})[s.edge]
+ return list.includes(first)?[first,...list.filter(k=>k!==first)]:list
 }
 function autoZ(s){
  if(s.kind==='face')return '4'
- return (s.kind==='down'&&['plastic','nonferrous'].includes(s.group)||['o','burr','tct'].includes(s.kind))?'1':s.kind==='rough'&&s.group==='wood'?'4':s.kind==='straight'&&['hpl','ldsp','osb'].includes(s.mat)?'3':s.kind==='steel'&&s.cut==='side'?'4':'2'
+ return (s.kind==='down'&&['plastic','nonferrous'].includes(s.group)||['o','u','vf','burr','tct'].includes(s.kind))?'1':s.kind==='rough'&&s.group==='wood'?'4':s.kind==='straight'&&['hpl','ldsp','osb'].includes(s.mat)?'3':s.kind==='steel'&&s.cut==='side'?'4':'2'
 }
 const diam=[1,2,3,4,5,6,8,10,12]
 const portal={
@@ -60,11 +88,12 @@ function between(xs,ys,d){
 }
 function auto(s,d,z,side){
  const {group:g,mat:m,machine}=s
- const k=g==='nonferrous'&&s.kind==='o'?(['copper','brass','bronze'].includes(m)?'nonferrous':'alu'):s.kind
+ const k=g==='nonferrous'&&s.kind==='o'?'alu':s.kind
  const pc=g==='plastic',metal=g==='nonferrous',wood=g==='wood'
  const pos=['light','medium','heavy'].indexOf(machine)
  const cnc=pos<0
- if(['v','ball','face','radius'].includes(k))return taskProfile(s)
+ if(k==='u'||metal&&k==='straight')return {error:'Для этой геометрии нужны данные изготовителя. Выберите «Свой режим».'}
+ if(['vf','v','ball','face','radius'].includes(k))return taskProfile(s)
  if(g==='steel'||(cnc&&m==='alu'&&k==='alu'&&z===2)){
   if(!cnc)return {error:'Для стали нужен станок с допуском к такой обработке. Справочные режимы есть для жёсткого центра с СОЖ.'}
   const ref=(k==='steel'||k==='alu')&&rigid(m,d,z,side)
@@ -89,7 +118,7 @@ function auto(s,d,z,side){
  const zrn=aluminum&&s.coat==='zrn'&&[3.175,4.7625,6.35].includes(d)
  const naco=pc&&m!=='acp'&&s.coat==='naco'&&[3.175,6.35].includes(d)
  const down=k==='down'
- if((metal||pc)&&(down||(k==='alu'||k==='o')&&z===1&&!side&&(zrn||naco))){
+ if((metal||pc)&&(down||s.kind==='o'&&z===1&&!side&&(zrn||naco))){
   if(!side&&(!down||s.path!=='blind')&&z===1&&(zrn||naco)){
    const ipm=metal?(d===3.175?35:55):(d===3.175?70:145)
    return forSlot({n:18000,f:ipm*25.4,ap:d,oil:metal?['mql','wet']:['air','vac'],source:'O-фреза '+(down?'вниз':'вверх')+' · Z1',notice:'Нижняя граница подачи для спиральной O-фрезы указанной серии. Проверьте допуск к заготовке.'+(down?' Нужен выход стружки снизу.':'')})
@@ -159,6 +188,9 @@ function candidate(s,maxRpm){
  const z=isBurr?1:parsed.z
  const error=(message,profile)=>({invalid:true,issues:[message],notes,d,z,side,profile})
  if(!(d>=.001&&d<=1000)||(!isBurr&&!(Number.isInteger(z)&&z>=1&&z<=100)))return error('Диаметр должен быть от 0,001 до 1000 мм. Укажите целое число рабочих зубьев от 1 до 100.')
+ if(s.kind==='vf'&&z!==1)return error('У выбранной прямой фрезы с V-канавкой один зуб.')
+ if(s.kind==='u'&&z>3)return error('Для U-канавки здесь предусмотрено от 1 до 3 зубьев. Проверьте маркировку.')
+ if(s.kind==='straight'&&s.group==='nonferrous'&&z!==2)return error('Для латуни и бронзы здесь предусмотрена прямая двухзубая фреза.')
  if(s.kind==='o'&&z!==1)return error('У выбранной O-фрезы один зуб. Если зубьев больше, выберите соответствующую геометрию.')
  if(!Number.isSafeInteger(maxRpm)||maxRpm<=0)return error('Укажите максимальные обороты шпинделя.')
  for(const key of ['min','feedMax','toolMax','length','reach','depth','step',...(['compression','tct'].includes(s.kind)?['up','through']:[])]){

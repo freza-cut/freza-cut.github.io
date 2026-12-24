@@ -1,53 +1,24 @@
 import {fiber,textile,seriesFor,whyFinish} from './composites.mjs'
-export const coats = {
-  unknown:'Не знаю',
-  bare:'Без покрытия',
-  dlc:'DLC',
-  tac:'ta-C',
-  zrn:'ZrN',
-  tib2:'TiB₂',
-  altin:'AlTiN',
-  tialn:'TiAlN',
-  tialsin:'TiAlSiN',
-  naco:'nACo',
-  mg:'MG',
-  tin:'TiN',
-  ticn:'TiCN',
-  crn:'CrN',
-  cvd:'Алмазное · CVD',
-  other:'Другое'
-}
-
-export const purpose = {
+import {coatCatalog} from './coat-data.mjs'
+const field=name=>Object.fromEntries(Object.entries(coatCatalog).map(([key,item])=>[key,item[name]]))
+export const coats={unknown:'Не знаю',...field('name'),other:'Другое'}
+export const purpose={
   unknown:'Проверьте код на упаковке или найдите артикул в каталоге. Цвет ненадёжен.',
-  bare:'Режущая кромка без защитного слоя. Важны заточка и качество поверхности канавок.',
-  dlc:'Алмазоподобный углерод снижает трение и помогает от налипания.',
-  tac:'Тонкий твёрдый углеродный слой уменьшает налипание и помогает сохранить острую кромку.',
-  zrn:'Нитрид циркония помогает стружке скользить по канавке и уменьшает износ.',
-  tib2:'К дибориду титана слабо прилипает алюминий. Это уменьшает нарост на кромке.',
-  altin:'AlTiN защищает кромку от износа при сильном нагреве, особенно на стали.',
-  tialn:'TiAlN помогает кромке выдерживать нагрев. Состав и назначение зависят от серии.',
-  tialsin:'Твёрдый жаростойкий слой применяют для легированных и закалённых сталей.',
-  naco:'Износостойкое нанокомпозитное покрытие для нагруженной кромки. Назначение зависит от фрезы.',
-  mg:'MG — обозначение покрытия конкретной серии для стали. У фрез похожего цвета режимы могут различаться.',
-  tin:'Нитрид титана защищает кромку от износа при обычной обработке сталей.',
-  ticn:'Карбонитрид титана применяют при износе и переменной нагрузке на кромку.',
-  crn:'Нитрид хрома защищает рабочую поверхность от износа. Назначение зависит от серии.',
-  cvd:'Кристаллический алмаз хорошо выдерживает абразивный износ. Это отдельный тип покрытия, отличный от DLC.',
+  ...field('purpose'),
   other:'Найдите полное обозначение фрезы и условия применения в каталоге производителя.'
 }
 
 // Only flag a mismatch if the reference identifies its tool finish.
 // These comparisons do not change the cutting parameters.
 export function reference(s) {
-  if (s.mode==='own') return ''
+  if (s.mode==='own'||coatCatalog[s.coat]?.manual||['u','vf'].includes(s.kind)||s.kind==='straight'&&s.group==='nonferrous'||s.mat==='acp') return ''
   const {group:g,mat:m,kind:k}=s
   const d=Number(String(s.d).replace(',','.')), z=Number(s.z), slot=s.cut==='slot'
   if (s.machine==='rigid'&&g==='steel'&&k==='steel'&&(z===2||z===4&&!slot)) return 'mg'
   if (s.machine==='rigid'&&m==='alu'&&k==='alu'&&z===2) return 'bare'
   if (fiber(s))return seriesFor(s)?.finish||''
   if (g==='plastic'&&['down','o'].includes(k)&&slot&&z===1&&s.coat==='naco'&&m!=='acp'&&[3.175,6.35].includes(d))return 'naco'
-  if (!slot&&g==='nonferrous'&&s.coat==='dlc'&&z===1&&['d16','alu','wrought','copper','brass'].includes(m)&&[1,1.5,2,3.175,4,6,8,10].includes(d))return 'dlc'
+  if (!slot&&g==='nonferrous'&&['alu','nonferrous'].includes(k)&&s.coat==='dlc'&&z===1&&['d16','alu','wrought','copper','brass'].includes(m)&&[1,1.5,2,3.175,4,6,8,10].includes(d))return 'dlc'
   if (['unknown','bare','dlc'].includes(s.coat)&&z===1&&[1,1.5,2,3,4,5,6].includes(d)&&
       (['o','alu'].includes(k)&&['alu','d16','wrought'].includes(m)||k==='o'&&['pvc','acrylic','extruded'].includes(m))) return d<=3&&s.coat==='dlc'?'dlc':'bare'
   return ''
@@ -58,10 +29,14 @@ export function coating(s={}) {
   const g=s.group,m=s.mat
   const alu=['d16','alu','wrought','cast'].includes(m)
   const steelCoat=['altin','tialn','tialsin','naco','mg','tin','ticn'].includes(c)
+  if(coatCatalog[c]?.manual){
+    const hint='Для этого покрытия введите паспортные данные фрезы в разделе «Свой режим».'
+    return {text:purpose[c]+(s.mode==='own'?'':' '+hint),warning:s.mode==='own'?'':hint}
+  }
   const ref=reference(s)
   if(fiber(s)||textile(s)){
     const known=whyFinish(s,c)
-    return {text:known||(c==='unknown'?'Сверьте артикул. Цвет ненадёжен.':'Уточните, допускает ли изготовитель эту фрезу для выбранной заготовки.'),warning:''}
+    return {text:purpose[c]+(known?' '+known:''),warning:c==='other'?'Сверьте покрытие и режим по паспорту фрезы.':''}
   }
   let task='',warning=''
   if (alu) {
