@@ -1,0 +1,89 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { calc, defaults, materials, toolsFor, autoZ } from '../docs/v21/mill.mjs'
+import { coating, coats } from '../docs/v21/coats.mjs'
+import { recommended, recommendations, finishKeys, coatPhoto, substrate } from '../docs/v21/finishes.mjs'
+import { atlas, photo, shapeKey } from '../docs/v21/atlas.mjs'
+import { toolTitle } from '../docs/v21/advice.mjs'
+
+const images=JSON.parse(readFileSync('tests/photo-records.json','utf8'))
+function checkPhotos(list){
+ const bytes=list.map(path=>readFileSync('docs/'+path))
+ assert.ok(bytes.every(x=>x.length>1000))
+ assert.equal(new Set(bytes.map(x=>createHash('sha256').update(x).digest('hex'))).size,list.length)
+}
+test('Every cutter shape has one distinct photo, stock and edge material',()=>{
+ for(const [key,tool] of Object.entries(atlas)){
+  assert.ok(tool.stock&&tool.base)
+  assert.ok(images.photos.find(x=>x.id===key))
+  assert.ok(!['plastic','nonferrous'].includes(key))
+ }
+ assert.match(images.photos.find(x=>x.id==='tct').page,/whitesiderouterbits.com\/products\/1270/)
+ checkPhotos(Object.keys(atlas).map(photo))
+})
+test('All actual coatings including bare use real distinct images and match the selector',()=>{
+ assert.deepEqual([...finishKeys].sort(),Object.keys(coats).sort())
+ const real=finishKeys.filter(k=>!['other','unknown'].includes(k))
+ assert.deepEqual(real.slice().sort(),Object.keys(images.coats).sort())
+ checkPhotos(real.map(coatPhoto))
+ for(const k of ['other','unknown'])assert.equal(coatPhoto(k),'')
+})
+test('Every material shows relevant coating choices and unique tool names at either cut',()=>{
+ let count=0
+ for(const [group,[,mats]] of Object.entries(materials))for(const mat of Object.keys(mats)){
+  count++
+  for(const cut of ['side','slot'])for(const d of ['2','3','3,175','4','6','6,35'])for(const machine of ['light','rigid']){
+   const job={...defaults(),group,mat,cut,d,machine}
+   const kinds=toolsFor(job)
+   assert.equal(new Set(kinds.map(k=>toolTitle(job,k))).size,kinds.length)
+   for(const kind of kinds){
+    const s={...job,kind,rasp:mat==='fr4'?'test':mat==='phenolic'?'plain':'ten'}
+    s.z=autoZ(s)
+    assert.ok(atlas[shapeKey(kind)]&&substrate(s))
+    const rec=recommended(Object.freeze(s))
+    assert.ok(rec.length>0&&rec.length<=(group==="carbon"?4:3))
+    assert.equal(new Set(rec).size,rec.length)
+    assert.equal((recommendations(s).match(/data-finish/g)||[]).length,rec.length)
+    for(const coat of rec){
+     assert.ok(coats[coat]&&coatPhoto(coat))
+     const selected={...s,coat}
+     if(!calc(selected,24000).invalid)assert.equal(coating(selected).warning,'',JSON.stringify(selected))
+    }
+   }
+  }
+ }
+ assert.equal(count,32)
+})
+test('Coating previews account for different materials, series, cutter and tested edge quality',()=>{
+ const rec=s=>recommended({...defaults(),...s})
+ const o={group:'plastic',kind:'o',z:'1',mat:'pc'}
+ assert.deepEqual(rec(o),['zrn'])
+ assert.deepEqual(rec({...o,d:'2,5'}),['bare'])
+ assert.ok(!rec({...o,mat:'pvc'}).includes('zrn'))
+ assert.deepEqual(rec({...o,kind:'down',d:'3.175'}),['naco'])
+ assert.deepEqual(rec({group:'steel',mat:'alloy',kind:'steel',machine:'rigid'}),['mg'])
+ assert.deepEqual(rec({group:'carbon',mat:'cfrp',kind:'down',d:'4'}),['cvd'])
+ assert.deepEqual(rec({group:'wood',mat:'ply',kind:'tct'}),['bare'])
+})
+test('Auto Z at a 24,000 rpm limit, no geometry, entry or additional limit is needed',()=>{
+ const r=calc({...defaults(),depth:'1,2'},24000)
+ assert.deepEqual([r.n,r.vf,r.passes,r.dz,r.entryF],[24000,1200,8,0.15,null])
+ assert.deepEqual(r.issues,[])
+ const side={...defaults(),seriesOK:true,d:'6',task:'side',cut:'side',coat:'bare'}
+ assert.equal(calc({...side,depth:'.2'},24000).issues.length,0)
+ assert.match(calc({...side,depth:'9'},24000).issues.join(' '),/меньший шаг/)
+ const dry={...defaults(),d:'2',cool:'dry',coat:'dlc',depth:'1'}
+ assert.ok(calc(dry,24000).issues.length)
+ assert.ok(calc({...dry,step:'0,1'},24000).issues.length)
+})
+test('Every tool can specify a ceiling, insert face mill requires it',()=>{
+ const html=readFileSync('docs/index.html','utf8')
+ const ui=readFileSync('docs/v21/ui.mjs','utf8')
+ assert.doesNotMatch(html,/data-open="sources"|>Данные</)
+ assert.equal(ui.match(/input\('toolMax'/g)?.length,1)
+ assert.ok(ui.includes("input('toolMax',s.kind==='face'?"))
+ assert.match(ui,/optional\('Врезание/)
+ assert.match(ui,/optional\('Длина заточки/)
+})

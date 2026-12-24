@@ -1,0 +1,355 @@
+{
+  "images": {
+    "ply": {
+      "url": "https://commons.wikimedia.org/wiki/File:Sperrholz_Pappel_2009.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "credit": "Elke Wetzig · CC BY-SA 3.0",
+      "subject": "Тополиная фанера · срез"
+    },
+    "soft": {
+      "url": "https://www.stolarz24.pl/pl/p/Deska-120x20-mm-strugana-heblowana-sosna-klasa-A/1605",
+      "imageUrl": "https://www.stolarz24.pl/environment/cache/images/productGfx_4861_750_750/IMG_1218.webp",
+      "title": "Deska 120x20 mm sosnowa, strugana, heblowana",
+      "credit": "Stolarz24",
+      "license": null,
+      "subject": "Сосна · строганые доски"
+    },
+    "hard": {
+      "url": "https://brutdetable.fr/products/planche-de-chene-massif-4cm-depaisseur",
+      "imageUrl": "https://brutdetable.fr/cdn/shop/products/Photo02-06-2021170106_1af8ec39-a01e-42f2-8704-64dc0f7af424.jpg?v=1622647129&width=1646",
+      "title": "Planche de chêne massif 4 cm d'épaisseur\n – Brut de Table",
+      "credit": "Brut de Table",
+      "license": null,
+      "subject": "Дуб · доски из массива"
+    },
+    "dense": {
+      "url": "https://www.iahsap.com/product-page/iah%C5%9Fap-di%C5%9Fbudak-%C3%A7%C4%B1ta-tahta-taslak-ah%C5%9Fap-blok-silimi%C5%9F-planyal%C4%B1-kereste",
+      "imageUrl": "https://static.wixstatic.com/media/f226cb_36b213e87aa04a7c9033a64991504825~mv2.jpg/v1/fill/w_980%2Ch_653%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/f226cb_36b213e87aa04a7c9033a64991504825~mv2.jpg",
+      "title": "iAhşap Dişbudak Çıta Tahta Taslak Ahşap Blok Silimiş Planyalı Kereste | iAhşap",
+      "credit": "iAhşap",
+      "license": null,
+      "subject": "Ясень · строганые заготовки"
+    },
+    "mdf": {
+      "url": "https://cworkshop.co.uk/sheet-materials/mdf-board-collection/",
+      "imageUrl": "https://cworkshop.co.uk/site/assets/files/5755/premier-mdf.700x0.webp",
+      "title": "MDF Cut To Size | Medium Density Fibre Boards | Cworkshop",
+      "credit": "Cworkshop",
+      "license": null,
+      "subject": "МДФ · плиты без облицовки"
+    },
+    "ldsp": {
+      "url": "https://www.woodpeckershop.ch/de/item/spanplatte-beschichtet-eurodekor-h1145-bardolino-eiche-natur-st10-deepskin-rough-egger-p2-e1e05-aufbau-einblatt-1247718",
+      "imageUrl": "https://www.woodpeckershop.ch/thumbor/8Kfnc7ChtExKOb_PaoxqGzQl0qo%3D/fit-in/3600x2700/filters%3Acachevalid%282021-12-08T12%3A54%3A54%29%3Astrip_icc%28%29%3Astrip_exif%28%29/cee/Documents/artikelbilder/100-innenausbau/100-spanplatten/020/1247719-3-spanplatte-beschichtet-eurodekor-h1145-bardolino-eiche-natur-deepskin.jpg",
+      "title": "Spanplatte beschichtet Eurodekor H1145 Bardolino Eiche natur ST10 Deepskin Rough Egger P2 E1E05 Aufbau Einblatt - Woodpecker Group AG",
+      "credit": "Woodpecker Group",
+      "license": null,
+      "subject": "ЛДСП · срез плиты"
+    },
+    "hpl": {
+      "url": "https://eshop.drevotyp.cz/pracovni-deska-k095-su-light-terrazzo-marble-38-4100-900",
+      "imageUrl": "https://eshop.drevotyp.cz/data/product/1024_1024/0127888-1-001.JPG",
+      "title": "Postformingová pracovní deska Kronospan K095 SU Světlý Mramor Terrazzo) 38/4100/900 |  Dřevotyp e-shop",
+      "credit": "Dřevotyp",
+      "license": null,
+      "subject": "ДСП с HPL · срез столешницы"
+    },
+    "osb": {
+      "url": "https://holzkauf.de/products/osb3-stumpf-1250x2500",
+      "imageUrl": "https://holzkauf.de/cdn/shop/products/AGEPANOSBECOBOARDSTD_600x600_crop_center.jpg?v=1678198699",
+      "title": "OSB/3 Platte 1250x2500mm stumpf ungeschliffen | holzkauf.de",
+      "credit": "holzkauf.de",
+      "license": null,
+      "subject": "ОСП · плиты OSB-3"
+    },
+    "cfrp": {
+      "url": "https://www.carbonfiber-composites.com/sale-33005744-3k-twill-weave-100-carbon-fiber-sheet-lightweight-high-glossy.html",
+      "imageUrl": "https://www.carbonfiber-composites.com/photo/pl126362412-3k_twill_weave_100_carbon_fiber_sheet_lightweight_high_glossy.jpg",
+      "title": "3K Twill Weave 100% Carbon Fiber Sheet Lightweight High Glossy",
+      "credit": "Carbon Fiber Composites",
+      "license": null,
+      "subject": "Карбон · листы CFRP"
+    },
+    "gfrp": {
+      "url": "https://www.scdfelectric.com/gpo-3-unsaturated-polyester-glass-mat-molded-sheet-upgm203-tm-sheet-product/",
+      "imageUrl": "https://cdn.globalso.com/scdfelectric/GPO-31.png",
+      "title": "China GPO-3 (UPGM203) Unsaturated Polyester Glass Mat Laminated Sheet manufacturers and Exporter | D&F",
+      "credit": "D&F Electric",
+      "license": null,
+      "subject": "Стеклопластик · плиты GPO-3"
+    },
+    "fr4": {
+      "url": "https://pt.jycncmachining.com/fr4-g10-epoxy-glass-fabric-laminated-sheet-manufacturing_p84.html",
+      "imageUrl": "https://pt.jycncmachining.com/js/htmledit/kindeditor/attached/20200219/20200219162615_60925.jpg",
+      "title": "fabricação de chapas laminadas em tecido de vidro epóxi fr4 g10 - jycncmachining.com",
+      "credit": "JY CNC Machining",
+      "license": null,
+      "subject": "Стеклотекстолит · листы G10 / FR-4"
+    },
+    "phenolic": {
+      "url": "https://commons.wikimedia.org/wiki/File:Textolite.jpg",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Zureks · CC0",
+      "subject": "Тканевый текстолит · срез"
+    },
+    "d16": {
+      "url": "https://astraelshop.ru/product/84704",
+      "imageUrl": "https://astraelshop.ru/data/products/7644f5edd3ce7974fc3e414756a722ee.png",
+      "title": "Дюраль плита Д16т 45 х 100 х 292 мм",
+      "credit": "Astraelshop.ru",
+      "license": null,
+      "subject": "Дюраль Д16Т · плита"
+    },
+    "alu": {
+      "url": "https://onlinemetalsupply.com/1-x-3-89-x-3-89-7075-t651-aluminum-plate/",
+      "imageUrl": "https://cdn11.bigcommerce.com/s-lq1r9s/images/stencil/1280x1280/products/3941371/4369969/aluminum-plate-square-thick__29734.1702763388.jpg?c=2%3Fimbypass%3Don",
+      "title": "1\" x 3.89\" x 3.89\", 7075-T651 Aluminum Plate",
+      "credit": "Online Metal Supply",
+      "license": null,
+      "subject": "Алюминий 7075-T651 · плита"
+    },
+    "wrought": {
+      "url": "https://onlinemetalsupply.com/3-8-x-3-6061-t6511-aluminum-flat-bar/",
+      "imageUrl": "https://cdn11.bigcommerce.com/s-lq1r9s/images/stencil/1280x1280/products/3989418/4428359/80fd5fad-4eeb-427f-be4f-9aa2654bab92__53876.1774522312.jpg?c=2%3Fimbypass%3Don",
+      "title": "3/8\" x 3\", 6061-T6511 Aluminum Flat Bar - Online Metal Supply",
+      "credit": "Online Metal Supply",
+      "license": null,
+      "subject": "Алюминий 6061 · полоса"
+    },
+    "cast": {
+      "url": "https://drcasting.en.made-in-china.com/product/ArQRoNuluTca/China-OEM-Aluminum-Bellhousing-A356-T6-Gravity-Casting.html",
+      "imageUrl": "https://image.made-in-china.com/202f0j00OlJvcgWCrfou/OEM-Aluminum-Bellhousing-A356-T6-Gravity-Casting.webp",
+      "title": "OEM Aluminum Bellhousing A356 T6 Gravity Casting",
+      "credit": "Dongrun Casting Industry Co., Ltd. / Made-in-China",
+      "license": null,
+      "subject": "Литой алюминий A356-T6 · корпус",
+      "composition": "https://www.wbcastings.com/non-ferrous-alloys/aluminum/a356/"
+    },
+    "brass": {
+      "url": "https://glsmetals.com/flat-bar-brass",
+      "imageUrl": "https://glsmetals.com/wp-content/uploads/2024/03/brass-flat-bar-edited-1.jpg",
+      "title": "360 Free Cutting & Machining Flat Bar - C36000 Brass Flat Bar Supplier | Great Lakes Specialty Metals",
+      "credit": "Great Lakes Specialty Metals",
+      "license": null,
+      "subject": "Латунь · полосы"
+    },
+    "copper": {
+      "url": "https://onlinemetalsupply.com/copper/copper-flat-bar/",
+      "imageUrl": "https://cdn11.bigcommerce.com/s-lq1r9s/images/stencil/590x590/products/3985030/4423506/0863f51a-b3ce-4fe4-924e-d4c0774aa310__62178.1762887961.jpg?c=2",
+      "title": "Copper Flat and Rectangle Bar",
+      "credit": "Online Metal Supply",
+      "license": null,
+      "subject": "Медь · прямоугольная шина"
+    },
+    "bronze": {
+      "url": "https://www.rcm-machines.com/en/materials/bronze/round/cu-sn-8/bronze-cu-sn-8-round--4-mm-x-300-mm/rccw453k04",
+      "imageUrl": "https://www.rcm-machines.com/media/image/3c/3b/35/CUSN8ymkEJRPHqeZXn.jpg",
+      "title": "bronze Cu Sn 8 round Ø 4 mm x 300 mm - RCCW453K04 | Cu Sn 8 | round | Bronze | MATERIALS | RCM Machines Luxembourg EN",
+      "credit": "RCM Machines Luxembourg",
+      "license": null,
+      "subject": "Бронза CuSn8 · прутки"
+    },
+    "steel": {
+      "url": "https://www.ipros.com/product/detail/2001094463/",
+      "imageUrl": "https://image.www.ipros.com/public/product/image/3d9/2001094463/IPROS90751944550019327269.png",
+      "title": "S50C -6F",
+      "credit": "ノボル鋼鉄株式会社 / IPROS",
+      "license": null,
+      "subject": "Сталь S50C · плиты"
+    },
+    "alloy": {
+      "url": "https://www.szalloysteel.com/product-skd11-cold-work-steel.html",
+      "imageUrl": "https://img.waimaoniu.net/3366/3366-202408051055435543.jpg?x-oss-process=image",
+      "title": "SKD11 Cold Work Die Steel",
+      "credit": "Hubei Shizhang Industrial & Trade Co., Ltd.",
+      "license": null,
+      "subject": "Инструментальная сталь SKD11"
+    },
+    "inox": {
+      "url": "https://commons.wikimedia.org/wiki/File:Stainless_Steel_316L_Plates_Traders.jpg",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Chhajedsteel2025 · CC0 1.0",
+      "subject": "Нержавеющая сталь 316L · листы"
+    },
+    "pc": {
+      "url": "https://plastikati.lv/en/products/monolithic-polycarbonate-mono-pc-10mm--clear",
+      "imageUrl": "https://img.plastikati.lv/img/498/xl/635-monolithic-polycarbonate-mono-pc-10mm--clear.webp",
+      "title": "Monolithic polycarbonate (mono PC) 10mm, clear - PLASTIKATI.lv",
+      "credit": "Plastikāti.lv",
+      "license": null,
+      "subject": "Поликарбонат · монолитный лист"
+    },
+    "acrylic": {
+      "url": "https://www.multiplast.cz/eshop/transparentni-plexisklo-58/plexisklo-cire-3-mm-plexiglas-gs-282",
+      "imageUrl": "https://www.multiplast.cz/ir/storage/multiplast_CatalogueModule-Cards/282-image-plexisklo-gs--ifresize-1000x1000.jpg",
+      "title": "Plexisklo čiré 3 mm PLEXIGLAS® lité | Multiplast",
+      "credit": "Multiplast",
+      "license": null,
+      "subject": "Литой акрил · ПММА GS"
+    },
+    "extruded": {
+      "url": "https://www.display.3acomposites.com/en/products/by-brand/perspex-r-xt/",
+      "imageUrl": "https://www.display.3acomposites.com/files/images/bilder-katalog/perspex-xt-klar-transparent-acrylglas-pmma-1001-vorschaubild.jpg",
+      "title": "PERSPEX® XT - 3A Composites GmbH Website (EN)",
+      "credit": "3A Composites GmbH",
+      "license": null,
+      "subject": "Экструзионный акрил · ПММА XT"
+    },
+    "pvc": {
+      "url": "https://faserplast.ch/de/platten/pvc-platten/",
+      "imageUrl": "https://d3izgpvyor3yr4.cloudfront.net/media/image/25/b7/39/platten-pvc-u-2000x1000x3mm-4-32kg-m2-330002-031-dunkelgrau-1200x1200pxzQXivzfknp80r.jpg",
+      "title": "PVC-Platten - die robuste und wetterfeste Lösung",
+      "credit": "Faserplast",
+      "license": null,
+      "subject": "Жёсткий ПВХ · листы PVC-U"
+    },
+    "pom": {
+      "url": "https://plastmass.kiev.ua/polioksimetilen-poliatsetal-pom-c/",
+      "imageUrl": "https://plastmass.kiev.ua/gallery_gen/ccb3efde5321e150e37999f4c7088683.jpg",
+      "title": "POM-C Полиацеталь",
+      "credit": "Plastmass.kiev.ua",
+      "license": null,
+      "subject": "Полиацеталь POM-C · прутки"
+    },
+    "pa": {
+      "url": "https://kaprolon-sps.ru/",
+      "imageUrl": "https://const29.solinepro.ru/kaprolonsps/upload/user/pa6_main.jpg",
+      "title": "Капролон полиамид ПА 6 блочный — купить в СПб в розницу от производителя, цена на производство",
+      "credit": "Судопластсервис",
+      "license": null,
+      "subject": "Капролон · плиты ПА 6"
+    },
+    "pe": {
+      "url": "https://commons.wikimedia.org/wiki/File:Peda%C3%A7o_de_PEAD.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "credit": "Haversidne · CC BY-SA 4.0",
+      "subject": "Полиэтилен ПНД · плита"
+    },
+    "pp": {
+      "url": "https://visionplastics.co.uk/2000mm-x-1000mm-beige-polypropylene-sheets-homopolymer/10mm-beige-polypropylene",
+      "imageUrl": "https://visionplastics-static.symphonycommerce.io/images/2020/03/contain/512x512/788161038d452d76885cedc9ca8df8d3.jpg",
+      "title": "2000mm x 1000mm x 10mm Beige Polypropylene Sheet (Homopolymer)",
+      "credit": "Vision Plastics",
+      "license": null,
+      "subject": "Полипропилен PP-H · лист"
+    },
+    "abs": {
+      "url": "https://www.beeplastic.com/products/abs-plastic-sheet-black-sign-making",
+      "imageUrl": "https://www.beeplastic.com/cdn/shop/files/black-abs-sheet-100x200mm-pack.jpg?v=1766219007",
+      "title": "Black ABS Plastic Sheet Packs | For CNC, DIY, Signage & Custom Use – Beeplastic",
+      "credit": "Beeplastic",
+      "license": null,
+      "subject": "АБС-пластик · листы ABS"
+    },
+    "acp": {
+      "url": "https://www.aluminumcomposite-panel.com/aluminum-composite-panel/pe-aluminum-composite-panel.html",
+      "imageUrl": "https://www.aluminumcomposite-panel.com/uploads/47172/pe-aluminum-composite-panel990cb.jpg",
+      "title": "China PE Aluminum Composite Panel Manufacturers and Suppliers - Factory Direct Wholesale - Aluloyal",
+      "credit": "Aluloyal",
+      "license": null,
+      "subject": "Алюминиевый композит · срез"
+    }
+  },
+  "materials": [
+    [
+      "Свойства сосны",
+      "https://www.wood-database.com/scots-pine/"
+    ],
+    [
+      "Свойства дуба",
+      "https://www.wood-database.com/english-oak/"
+    ],
+    [
+      "Чем ясень отличается от дуба",
+      "https://www.wood-database.com/european-ash/"
+    ],
+    [
+      "Направление волокон и сколы",
+      "https://www.wood-database.com/wood-articles/wood-workability/"
+    ],
+    [
+      "Строение фанеры",
+      "https://www.apawood.org/engineered-wood-products/plywood-osb/plywood/"
+    ],
+    [
+      "Строение ОСП",
+      "https://www.apawood.org/engineered-wood-products/plywood-osb/osb-oriented-strand-board/"
+    ],
+    [
+      "Выбор спирали для раскроя",
+      "https://toolstoday.com/learn/downcut-upcut-and-compression-bits"
+    ],
+    [
+      "Фрезерование МДФ",
+      "https://mdf-info.eu/using-mdf/processing/routing"
+    ],
+    [
+      "Удаление пыли МДФ",
+      "https://mdf-info.eu/using-mdf/handling-and-storing/dust-control"
+    ],
+    [
+      "Обработка декоративного ламината · PDF",
+      "https://www.egger.com/get_download/a48ed5e2-8f2f-4bba-8fec-f5bba4b091b7/Processing_Instructions_Laminates.pdf#page=8"
+    ],
+    [
+      "Фрезы для волокнистых композитов",
+      "https://www.harveyperformance.com/in-the-loupe/tooling-machining-composites/"
+    ],
+    [
+      "Углепластик и проводящая пыль",
+      "https://www.harveyperformance.com/in-the-loupe/cfrp-machining-tips/"
+    ],
+    [
+      "Стеклоткань и тканевые слоистые пластики · PDF",
+      "https://tufnol.com/wp-content/uploads/2023/05/Tufnol_Designing-with-laminates_Digital_Brochure_v0724.pdf#page=12"
+    ],
+    [
+      "Д16 · состав и термообработка",
+      "https://gkmdm.ru/marki/d16/"
+    ],
+    [
+      "Серии алюминиевых сплавов",
+      "https://www.aluminum.org/standards"
+    ],
+    [
+      "Алюминий · налипание и износ",
+      "https://www.secotools.com/article/challenges_in_non_ferrous_materials?language=en"
+    ],
+    [
+      "Медь, латунь и бронза · обработка резанием",
+      "https://kupfer.de/wp-content/uploads/2021/08/Recommended-machining-parameters-for-copper-and-copper-alloys.pdf?ver=1628686728"
+    ],
+    [
+      "Обозначения сталей по JIS",
+      "https://th.misumi-ec.com/en/pdf/tech/press/en/p1135-1136.pdf"
+    ],
+    [
+      "Фрезерование стали",
+      "https://www.secotools.com/article/five_tips_on_steel_milling?language=en"
+    ],
+    [
+      "Нержавеющая сталь · наклёп и износ",
+      "https://www.secotools.com/article/manage_tool_wear_with_stainless_steel"
+    ],
+    [
+      "Фрезерование полимеров",
+      "https://www.boedeker.com/technical-resources/plastic-machining-guidelines/plastic-milling-machining-guidelines"
+    ],
+    [
+      "Акрил · литьё и экструзия",
+      "https://www.acrylite.co/resources/knowledge-base/article/what-is-the-difference-between-cast-and-extruded-acrylic-sheet"
+    ],
+    [
+      "Монолитный поликарбонат",
+      "https://onsrud.com/articles/Routing-Polycarbonate-Material.asp"
+    ],
+    [
+      "Влажность и размеры",
+      "https://www.ensingerplastics.com/en/plastic-material-selection/dimensionally-stable"
+    ],
+    [
+      "Панель с алюминиевыми обкладками",
+      "https://www.3acompositesusa.com/downloads/Dibond-How-To-Fabrication-Guide.pdf"
+    ]
+  ]
+}

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Проверка интерфейса Фрезы</title>
+<body><script>
+if(top===self){
+ const button=document.createElement('button')
+ button.textContent='Проверка интерфейса'
+ document.body.prepend(button)
+ button.onclick=async()=>{
+ const log=document.createElement('pre')
+ document.body.replaceChildren(log)
+ log.style='white-space:pre-wrap; font:15px monospace'
+ for(const width of [320,390,768,1440]){
+  const frame=document.createElement('iframe')
+  frame.style='width:'+width+'px;height:860px;border:0'
+  frame.src='../docs/'
+  const ready=new Promise(r=>frame.onload=r)
+  document.body.append(frame)
+  await ready
+  const w=frame.contentWindow,d=frame.contentDocument
+  const issues=new Set()
+  let n=0,stage='init'
+  w.addEventListener('error',e=>issues.add(stage+': '+e.message))
+  const $=x=>d.querySelector(x),all=x=>[...d.querySelectorAll(x)]
+  const wait=ms=>new Promise(r=>setTimeout(r,ms))
+  const click=x=>{const b=typeof x==='string'?$(x):x;if(!b||b.disabled)throw Error('Нет кнопки '+x);b.click();n++}
+  const input=(x,v,ev='input')=>{const a=$(x);a.value=v;if(a.value!==v)throw Error(x+' missing '+v);a.dispatchEvent(new w.Event(ev,{bubbles:true}));n++}
+  const check=(v,desc)=>{if(!v)issues.add(stage+' '+desc)}
+  const close=()=>{for(const q of all('dialog[open]').reverse())q.querySelector('button').click()}
+  const test=name=>{
+   stage=name
+   const body=$('dialog[open]')||d.body
+   check(d.documentElement.scrollWidth<=width+1,'page overflow '+d.documentElement.scrollWidth)
+   check(!/NaN|undefined|Infinity/.test(body.innerText),'number')
+   for(const el of body.querySelectorAll('button, .field, .stepTitle, .metric, .inner, .stack, .diagram, .resultLine, .caption, .warning, .subline, .equation, .recs, .optional, b, strong, h2, h3')){
+    if(el.clientWidth&&el.scrollWidth>el.clientWidth+3&&!el.closest('dialog:not([open])')&&el.getBoundingClientRect().width>0)issues.add('overflow '+(el.id||el.className||el.tagName)+' '+el.clientWidth+'/'+el.scrollWidth+' '+el.textContent.trim().slice(0,15))
+   }
+  }
+  const helps=()=>{for(const b of all('[data-help]'))if(b.getClientRects().length){click(b);check($('#help').open&&$('#explain').textContent,'help '+b.dataset.help);test('help '+b.dataset.help);close()}}
+  try{
+   await d.fonts.ready
+   test('main');helps()
+   check($('#vf').textContent==='1200'||$('#vf').textContent.replace(/\s/g,'')==='1200','D16 '+$('#vf').textContent)
+   click('#openGuide');click('#drillPage');click('#millPage');test('book');close()
+   for(const id of ['trial','quality','math','atlas','coating','samples']){
+    click('[data-open='+id+']');test(id)
+    if(id==='quality')for(const b of all('#qualityBody button')){click(b);click('#qualityBody input');test(id)}
+    if(id==='atlas'||id==='coating'||id==='samples'){
+     const sel='#'+id+'Body select'
+     for(const o of [...$(sel).options]){
+      input(sel,o.value,'change');test(id+' '+o.value)
+      if(id==='atlas'){click('#atlasBody [data-item=diagram]');test('scheme');click('#atlasBody [data-item=pic]')}
+     }
+     if(id==='coating'){
+      for(const b of all('#coatingBody .coatMini'))click(b)
+      for(const b of all('#coatingBody .slideArrow'))if(!b.disabled)click(b)
+      input(sel,'bare','change');click('#coatingBody .confirmCoat');click('#reset')
+     }
+     if(id==='atlas'){
+      for(const k of ['up','down','compression','straight'])click('#atlasBody [data-item='+k+']')
+      input(sel,'v','change');click('.atlasApply');test('atlas apply');click('#reset')
+     }
+     if(id==='samples'){
+      click('#compareMat');
+      click('.photoExpand');await wait(60)
+      for(const j of [2,2,2,0,1])click(all('.photoControls button')[j])
+      check($('.photoControls button:nth-child(2)').textContent.includes('100'),'zoom')
+     }
+    }
+    close()
+   }
+   for(let j=1;j<=3;j++){
+    click('.stepTitle[data-page="'+j+'"]');for(const b of all('.current details'))b.open=true
+    test('page '+j);helps()
+    if(j===2){
+     click('[data-open=flutes]');for(const b of all('.zbar button')){click(b);test('flutes')}close()
+     input('#m-d','3,2');input('#m-d','x');check($('#rpm').textContent==='—'&&$('#copy').disabled,'invalid diameter')
+     input('#m-d','3');click('[data-choice=mode][value=own]');input('#m-rated','120');input('#m-charge','0,025');input('#m-ap','1')
+     test('manual');helps()
+    }
+    if(j===3){
+     input('#m-depth','2,5');input('#m-entry','ramp');input('#m-angle','5');input('#m-ramp','120');click('[data-k=allowed]')
+     test('ramp');check(!$('#copy').disabled,'ramp ready')
+     click('#copy');await wait(40)
+     check($('#copy').textContent.includes('скопирован')||$('#fallback').open&&$('#fallback textarea').value.includes('мм/мин'),'copy')
+     close()
+     input('#m-angle','-3');check($('#copy').disabled&&$('#rpm').textContent==='—','invalid angle')
+    }
+   }
+   click('#reset');input('#m-group','wood');input('#m-mat','soft');input('#m-task','engrave')
+   click('.stepTitle[data-page="2"]');input('#chooseSeries','0');click('[data-k=seriesOK]');click('.stepTitle[data-page="3"]')
+   input('#m-depth','1,2');test('V');check(!$('#copy').disabled,'V ready')
+   click('#reset');input('#m-group','carbon');click('.stepTitle[data-page="2"]');input('#chooseSeries','0');test('core')
+   click('#reset');click('.nextRow .next');click('.nextRow button');check(!!$('#m-group'),'back')
+   for(const group of [...$('#m-group').options]){
+    input('#m-group',group.value)
+    for(const mat of [...$('#m-mat').options]){
+     input('#m-mat',mat.value)
+     for(const op of [...$('#m-task').options]){
+      input('#m-task',op.value)
+      test('op '+mat.value+op.value)
+      check(!!$('.pickCard h3').textContent,'tool')
+     }
+    }
+   }
+   click('#reset');click('#drillTab');await wait(65)
+   test('drill');helps();click('#tableNav');test('table');close()
+   input('#bit','4,4');check($('#rpm').textContent.replace(/\s/g,'')==='3472','rpm')
+   input('#hole-thickness','5');check($('#copy').disabled,'missing angle')
+   input('#hole-point','118');check(!$('#copy').disabled&&$('#holePath').textContent,'through')
+   click('#clearHole');click('#copy');await wait(40)
+   check($('#copy').textContent.includes('скопирован')||$('#fallback').open&&$('#fallback textarea').value.includes('Сверление'),'copy drill');close()
+   click('#passport')
+   for(const format of ['rpm','feed','vc']){
+    input('#format',format);input('#cutSpeed',format==='vc'?'48':'3500');input('#perRev',format==='feed'?'245':'0,07')
+    test('passport '+format);helps();check(!$('#copy').disabled,'drill manual')
+   }
+   click('#saveBit');click('#forgetBit');click('#reference')
+   for(const t of [...$('#tool').options]){
+    input('#tool',t.value)
+    for(const m of [...$('#stock').options]){input('#stock',m.value);test(t.value+m.value)}
+   }
+   click('#reset');input('#stock','steel');input('#bit','21')
+   check($('#copy').disabled,'VDI pending');input('#drillVdi','1');check(!$('#copy').disabled,'VDI selected')
+   click('#reset');input('#drillMinRpm','9000');check($('#rpm').textContent==='—','rpm lower')
+   click('#reset');click('#millTab');await wait(60);test('back')
+   d.documentElement.style.fontSize='125%';await wait(50);test('125%')
+   d.documentElement.style.fontSize='150%';await wait(50);test('150%')
+  }catch(e){issues.add(stage+' '+e.message+' '+e.stack?.slice(0,160))}
+  log.textContent+=width+' px · '+n+' actions · '+issues.size+' findings\n'+[...issues].slice(0,15).join('\n')+'\n'
+  frame.remove()
+ }
+ log.textContent+='done'
+ }
+}
+
+</script></body></html>
