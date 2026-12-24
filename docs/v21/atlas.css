@@ -1,0 +1,23 @@
+svg.fz-atlas-svg {
+  display: block;
+  stroke: none;
+  stroke-width: 1;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: 2 / 1;
+  letter-spacing: normal;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fz-atlas-svg.fz-live .fz-chip {
+    animation: fz-chip-move 1.85s ease-out infinite;
+  }
+  .fz-atlas-svg.fz-live .fz-chip-alt {
+    animation-delay: -.92s;
+  }
+  @keyframes fz-chip-move {
+    0% { transform: translateX(-6px) rotate(-36deg); opacity: 0; }
+    20%, 73% { opacity: 1; }
+    100% { transform: translateX(15px) rotate(95deg); opacity: 0; }
+  }
+}

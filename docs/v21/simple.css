@@ -1,0 +1,123 @@
+/* The same finish tiles are used in the recommendation and the scrollable reference. */
+.visual.pickCard{grid-template-columns:minmax(74px,24%) minmax(0,1fr);gap:13px 18px;align-items:center}
+.visual.pickCard .photoButton{border-radius:11px;overflow:hidden;background:white}
+.visual.pickCard .photoButton img{height:128px;min-width:0;display:block;padding:5px;object-fit:contain}
+.visual.pickCard .toolStock{display:block;font-size:.83rem;line-height:1.38;font-weight:600;color:#5b626b;margin-bottom:6px}
+.pickCard h3{overflow-wrap:anywhere;line-height:1.23}
+.visual.pickCard p{font-size:.855rem;line-height:1.43}
+.suggestions{grid-column:1/-1;border-top:1px solid #dfe2e6;padding-top:9px}
+.recTitle,.recs,.finishRail,.finishBar{display:flex;align-items:center}
+.recTitle{justify-content:space-between;gap:6px;font-size:.85rem}
+.recTitle .textLink{margin:0;min-height:30px;white-space:nowrap}
+.recs{align-items:stretch;gap:7px;margin:4px 0 0;flex-wrap:wrap}
+.coatMini{background:#fff;color:#353c45;gap:5px;font-size:.8rem;border-radius:10px;border:1px solid #dfe3e8;flex:none;overflow:hidden;font-weight:600}
+.recs .coatMini{padding:3px 11px 3px 4px}
+.coatCrop{width:40px;height:34px;display:block;overflow:hidden;background:#f3f5f7;border-radius:6px}
+.coatCrop img,.coatingPhoto img{display:block;object-fit:cover;width:100%;height:100%;max-width:none;object-position:50% 9%;mix-blend-mode:multiply}
+.coatCrop i{font-size:1.5rem;font-style:normal;color:#7b8795;font-weight:500;line-height:50px}
+.coatCrop.bare img,.coatCrop.tialn img,.coatCrop.cvd img,.coatCrop.tin img,.coatCrop.tib2 img,.coatCrop.ticn img,.coatCrop.mg img,.coatCrop.crn img{object-position:50% 50%}
+.coatCrop.mg img{transform:scale(2.8);transform-origin:10% 50%}
+.coatCrop.ticn img{transform:scale(1.65);transform-origin:50% 17%}
+.coatCrop.tib2 img,.coatCrop.cvd img{transform:scale(1.85);transform-origin:80% 76%}
+.coatCrop.tialn img{transform:scale(1.5);transform-origin:24% 60%}
+.coatCrop.crn img{object-position:0 50%;transform:scale(1.15);transform-origin:left}
+.coatCrop.bare img{transform:scale(1.65);transform-origin:28% 70%}
+.coatMini:hover,.slideArrow:hover:not(:disabled){border-color:#ee9c72;color:var(--rust)}
+.coatMini[aria-pressed=true]{border-color:var(--accent);background:var(--warm);color:var(--rust);box-shadow:inset 0 0 0 1px var(--accent)}
+.finishRail{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;position:relative;gap:4px;margin:12px -3px}
+.finishBar{gap:7px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#c7cdd3 transparent;scroll-snap-type:x proximity}
+.finishBar .coatMini{width:73px;flex-direction:column;padding:3px 3px 6px;scroll-snap-align:start;font-size:.754rem}
+.finishBar .coatCrop{width:100%;height:52px}
+.finishBar .coatMini:focus-visible{outline-offset:1px}
+.slideArrow{width:32px;height:55px;border-radius:10px;border:1px solid transparent;color:#383e45}
+.slideArrow:disabled{opacity:.24}
+.slideArrow svg{width:18px;height:18px;transform:rotate(90deg)}
+.slideArrow:last-child svg{transform:rotate(-90deg)}
+.coatingPhoto{width:100%;height:clamp(148px,25dvh,248px);background:#f6f7f8;overflow:hidden;border-radius:14px}
+.coatingPhoto img{object-position:50% 12%}
+.coatingPhoto:is(.bare,.tialn,.tin,.cvd,.tib2,.ticn,.mg,.crn) img{object-fit:contain;object-position:center;padding:10px}
+.coatingPhoto.mg img{transform:scale(2.36);transform-origin:37% 50%}
+.coatingPhoto.crn img{transform:scale(1.35);transform-origin:0 50%}
+.coatingPhoto.ticn img{transform:scale(1.42);transform-origin:50% 5%}
+.coatingPhoto.tib2 img,.coatingPhoto.cvd img{transform:scale(1.3);transform-origin:75% 78%}
+.coatingPhoto:is(.bare,.tialn) img{transform:scale(1.36);transform-origin:35% 66%}
+#coatingBody .caption{margin:16px 0 10px}
+#coatingBody .caption p{margin:4px 0 10px}
+.coatMatch{font-size:.83rem;color:var(--rust);font-weight:600}
+.finishNote{font-size:.8rem;color:#606974;display:block;line-height:1.4}
+.toolFacts{display:grid;gap:7px;margin:0 0 14px;font-size:.87rem;line-height:1.41;border-bottom:1px solid var(--rule);padding:0 0 13px}
+.toolFacts>div{display:grid;grid-template-columns:115px minmax(0,1fr);gap:10px}
+.toolFacts dt{color:#646d78}
+.toolFacts dd{margin:0;font-weight:500}
+#atlasBody .toolView.steel{transform:scale(1.76)}
+.pickCard .toolView.steel{transform:scale(1.18)}
+#atlasBody .toolView.tct{transform:scale(1.3);transform-origin:50% 8%}
+.spindleHelp{margin:6px 0 0;font-size:.8rem}
+.optional{border-top:1px solid var(--rule);margin:0}
+.optional summary{padding-top:12px;font-size:.88rem;font-weight:550;cursor:pointer;line-height:1.42}
+.optional .stack{padding:14px 0 0;gap:12px}
+.optional .stack>.subline{margin-top:0}
+.stepPreview{border-radius:12px;background:#f3f5f7;padding:14px 16px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;justify-content:space-between}
+.stepPreview span{font-size:.83rem;color:#59626c}
+.stepPreview strong{font-size:1.02rem;line-height:1.3;letter-spacing:-.02em}
+#preflight:empty,#toolRef:empty{display:none}
+@media(max-width:520px){
+ .visual.pickCard{padding:12px;gap:10px 13px;grid-template-columns:22% minmax(0,1fr)}
+ .visual.pickCard .photoButton img{height:105px;padding:3px}
+ .visual.pickCard .toolStock,.visual.pickCard p{font-size:.8rem}
+ .pickCard h3{font-size:.97rem}
+ .visual.pickCard .zlinks{gap:0 10px}
+ .pickCard .zlinks .textLink,.recTitle .textLink{font-size:.78rem}
+ .recTitle{font-size:.8rem}
+ .recs{gap:5px}
+ .recs .coatMini{font-size:.76rem;padding:3px 7px 3px 3px}
+ .recs .coatCrop{width:31px;height:30px}
+ .toolFacts>div{grid-template-columns:92px minmax(0,1fr);gap:8px}
+ .toolFacts{font-size:.81rem}
+ .finishRail{margin:8px -7px;grid-template-columns:26px minmax(0,1fr) 26px;gap:2px}
+ .slideArrow{width:26px}
+ .finishBar .coatMini{width:66px;font-size:.73rem}
+ .finishBar .coatCrop{height:48px}
+ .coatingPhoto.mg img{transform:scale(2);transform-origin:22% 50%}
+}
+@media(max-width:375px){
+ .recs .coatMini{flex-direction:column;gap:2px;padding:3px 4px 5px;flex:1}
+ .recs .coatCrop{width:100%;height:43px}
+ .toolFacts>div{display:block}
+ .toolFacts dt{font-size:.76rem}
+ .optional summary{font-size:.82rem}
+}
+.recs .chosen{border-color:var(--accent);background:var(--warm);color:var(--rust)}
+#coatingBody .confirmCoat{width:100%;margin-top:14px;min-height:44px;font-size:.9rem;font-weight:600;border-radius:10px;color:white;background:#212327}
+#coatingBody .confirmCoat[hidden]{display:none}
+#coatingBody .confirmCoat:disabled{background:#f3f5f7;color:#555d65}
+@media(max-width:440px){
+ .recs .coatMini{flex:1;flex-direction:column;padding:4px 3px 6px;gap:3px}
+ .recs .coatCrop{width:100%;height:44px}
+ .recs .coatMini:only-child{max-width:110px}
+}
+.tctCaption{font-size:.8rem;color:#5e666e;line-height:1.4;margin:7px 0 10px}
+@media(max-width:440px){
+ .recs .coatMini{justify-content:flex-start}
+ .recs .coatMini>span:last-child{flex:1;display:flex;align-items:center;justify-content:center;line-height:1.15}
+ .visual.pickCard .photoButton img:is(.alu,.o,.nonferrous,.plastic){transform:rotate(-24deg) scale(1.2)}
+ .visual.pickCard .photoButton img.o{transform:rotate(24deg) scale(1.2)}
+}
+.recs.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.recs.four .coatMini{flex-direction:column;min-width:0;padding:4px 3px 6px;gap:4px;font-size:.76rem;line-height:1.15}
+.recs.four .coatCrop{width:100%;height:44px}
+.recs.four .coatMini span:last-child{display:flex;align-items:center;justify-content:center;min-height:2.25em}
+.seriesPick .field{margin-top:8px}
+.seriesPick summary{color:var(--rust);font-size:.86rem;font-weight:600;cursor:pointer}
+.seriesPick{margin:0}
+#seriesBox:empty{display:none}
+#seriesBox .check{margin:0}
+#seriesBox{padding:12px;background:#f3f5f7;border-radius:12px}
+.zcap{font-size:.86rem;line-height:1.45;color:#59626c;margin:0}
+.zcap strong{color:#2b3038}
+.zcap details{margin:6px 0 0}
+.zcap summary{cursor:pointer;font-weight:600;color:var(--rust)}
+.zcap p{margin:5px 0}
+@media(max-width:354px){.recs.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#atlasBody .atlasApply{width:100%;min-height:44px;padding:10px;margin:0 0 12px;font-size:.9rem;font-weight:600;color:white;background:#212327;border-radius:10px}
+#atlasBody .atlasApply:hover{background:#363b42}

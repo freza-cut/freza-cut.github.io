@@ -1,0 +1,42 @@
+.zlinks{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px}
+.zlinks .textLink{white-space:nowrap}
+.zinline{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:-5px 0 0}
+.zinline .textLink{align-self:center;white-space:nowrap;min-height:36px;font-size:.83rem}
+.zinline p{margin:0;font-size:.83rem}
+#flutes{width:min(95vw,555px)}
+.zbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.zbar button{--tile:#f5f6f8;flex-direction:column;gap:5px;background:var(--tile);border:1px solid transparent;border-radius:12px;padding:10px 2px 8px;color:#353c45;font-size:.91rem;line-height:1.3}
+.zbar button:hover{border-color:#c6cbd0}
+.zbar button[aria-pressed=true]{--tile:#fff4ec;color:var(--rust);border-color:var(--accent)}
+.zbar svg{width:min(100%,56px);height:auto;aspect-ratio:1;stroke:none;display:block;pointer-events:none}
+.zlegend{display:flex;justify-content:center;align-items:center;gap:6px;color:#686f77;font-size:.76rem;line-height:1.4;margin-top:10px}
+.zlegend i{width:13px;height:3px;border-radius:3px;background:#ea581c;margin:0}
+.zcopy{line-height:1.47}
+.zcopy h3{font-weight:650}
+#flutes details:last-child{padding-bottom:0}
+#flutes summary{font-size:.9rem}
+#flutes details p{font-size:.88rem}
+#atlasBody>.textLink{margin:0 0 12px}
+@media (max-width:520px){
+ .zbar{gap:5px}
+ .zbar svg{width:min(100%,45px)}
+ .zbar button{font-size:.85rem;gap:4px;padding:7px 3px;border-radius:10px}
+ .zlinks{gap:0 11px}
+ .zlinks .textLink{font-size:.79rem}
+ .zinline{display:block}
+ .zinline .textLink{margin-top:1px;min-height:32px}
+ .zcopy{font-size:.88rem}
+ #flutes .zcopy h3{font-size:1.02rem}
+ #flutes .inner details{padding-top:11px}
+}
+#flutes .zcopy{padding-top:15px}
+#flutes .zcopy h3{margin:0 0 5px}
+#flutes .zintro{margin:0 0 15px;font-size:.94rem;line-height:1.42}
+#flutes .zcopy p{margin:0 0 6px}
+#flutes .zcopy .zreason{font-size:.9rem;color:#555e69;margin-bottom:18px}
+.ztravel{margin:0 0 18px}
+.ztravel div{display:flex;gap:3px;justify-content:space-between;flex-wrap:wrap;color:#616974;font-size:.8rem}
+.ztravel strong{color:var(--rust);font-weight:600}
+.ztravel i{display:block;border-radius:2px;background:#cbd2db;height:7px;flex:1;margin-top:6px}
+.ztravel i:first-child{background:var(--accent)}
+@media(max-width:520px){#flutes .zintro,#flutes .zcopy .zreason{font-size:.87rem}.ztravel div{font-size:.76rem}}

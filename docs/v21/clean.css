@@ -1,0 +1,75 @@
+.pane:is(#atlas,#coating,#trial){width:min(95vw,560px)}
+.pane .inner>.field:first-child{margin-top:0}
+.visual{grid-template-columns:minmax(76px,25%) 1fr;gap:18px;padding:16px}
+.visual h3{margin:0 0 6px}
+.visual .photoButton{display:flex;flex-direction:column;width:100%;color:#5a626b;font-size:.75rem;gap:4px}
+.visual .photoButton img{width:100%;height:120px;object-fit:contain;mix-blend-mode:multiply}
+.visual .textLink{margin-bottom:-4px}
+.visual p{line-height:1.5;font-size:.855rem}
+.stack>.textLink+.textLink{margin-top:-10px}
+.modeSwitch,.strip{display:flex;gap:3px;background:#f1f3f6;border-radius:10px;padding:3px;margin:12px auto}
+.strip button{font-size:.82rem;min-height:37px;border-radius:8px;flex:1;color:#4b535c;font-weight:500}
+.strip button:hover{background:#e8eaed}
+.strip button[aria-pressed=true]{color:#ab3c08;font-weight:650;background:white;box-shadow:0 1px 3px #2c394321}
+.modeSwitch{max-width:234px;margin:12px auto 18px}
+.inner .feature{display:grid;place-items:center;border-radius:14px;overflow:hidden;background:#f6f7f9;height:clamp(160px,27vh,232px)}
+.feature .atlasPic{display:flex;align-items:center;width:100%;max-width:100%;height:100%}
+.feature>img{min-width:0;display:block;width:100%;height:clamp(160px,27vh,232px);object-fit:contain;mix-blend-mode:multiply;padding:10px}
+.geometry .machineNote{font-size:.84rem;line-height:1.45;color:#59616b;margin:16px 0 0;padding-top:14px;border-top:1px solid #e6e8eb}
+.inner .caption{font-size:.95rem;margin:10px 0 16px;line-height:1.47}
+.inner .caption strong{letter-spacing:-.025em}
+.inner .caption p.note{font-size:.89rem;display:block;margin:13px 0;padding-left:12px;text-align:left;border-left:2px solid var(--accent);line-height:1.45}
+.readout{display:flex;flex-wrap:wrap;gap:12px;border-block:1px solid var(--rule);padding:14px 0;margin:15px 0}
+.trialRow{display:flex;gap:16px;padding:12px 0;line-height:1.45;align-items:flex-start}
+.trialRow:first-child{padding-top:0}
+.trialRow+.trialRow{border-top:1px solid var(--rule)}
+.trialRow svg{width:34px;height:32px;color:#be470f;margin-top:2px}
+#trialBody .trialRow p{font-size:.9rem;margin:4px 0 0}
+#trialBody .warning{margin-bottom:0}
+#millInputs .stack>.pair:first-child:has(#m-group){grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+#millInputs .stack #setupAlert .warning{margin:0}
+#millDetails>.warning:first-child{margin-top:0}
+#millDetails>.sourceNote{padding:8px 0 0}
+#millInputs .stack>.subline:empty{display:none}
+@media(max-width:1030px) and (min-width:861px),(max-width:560px){
+ #millInputs .stack>.pair:first-child:has(#m-group){grid-template-columns:1fr;row-gap:13px}
+ .visual{padding:14px;gap:12px;grid-template-columns:minmax(65px,23%) minmax(0,1fr)}
+ .visual .photoButton img{height:110px}
+ .visual h3{font-size:.95rem}
+ .visual p{font-size:.81rem}
+ .learning button{min-height:35px}
+ .learning{gap:0 15px}
+ .art{background-size:auto,auto 112%;background-position:center,right -36px bottom 65%}
+ .drilling .art{background-size:auto,auto 100%}
+}
+@media(max-width:475px){
+ .strip button{font-size:.76rem}
+ .inner .caption{font-size:.89rem}
+ .inner .caption p.note,#trialBody .trialRow p{font-size:.84rem}
+ .trialRow{gap:11px}
+ .trialRow svg{width:28px}
+ .pane .field select{font-size:1rem}
+ .inner .feature,.feature>img{height:clamp(143px,22dvh,200px)}
+}
+@media(max-width:365px){
+ #millInputs .stack>.pair:has(#m-path){grid-template-columns:1fr;row-gap:12px}
+ .art{background-position:center,right -47px bottom 65%}
+ .strip button{font-size:.7rem}
+}
+.pane.sheet,#source.pane.sheet{height:fit-content}
+.inner .caption p.note{padding-bottom:0}
+#atlasBody .strip:not(.modeSwitch) button:nth-child(3){flex:1.4}
+#atlasBody .strip:not(.modeSwitch) button:last-child{flex:1.14}
+#atlasBody .strip button{padding-inline:2px}
+#atlasBody .feature:has(.atlasPic){height:auto}
+#atlasBody .feature:has(.atlasPic) .atlasPic{height:auto;max-width:min(100%,52vh)}
+#atlasBody .feature:has(.atlasPic){background:white}
+@media(max-width:375px){#atlasBody .strip:not(.modeSwitch) button:nth-child(3){flex:1.6}}
+#atlasBody .compUse{margin-bottom:10px}
+#atlasBody .compUse p{margin:5px 0 12px}
+.compUse ol{margin:0;padding-left:1.35em}
+.compUse li{margin-bottom:.55em;padding-left:.2em}
+.compUse li::marker{color:var(--rust);font-weight:650}
+#atlasBody .compLimit{margin-bottom:6px;font-size:.9rem}
+#atlasBody .compLimit summary{font-size:.9rem}
+#atlasBody .atlasPic .fz-atlas-svg{max-height:100%;height:100%;object-fit:contain}

@@ -1,0 +1,35 @@
+.refs{font-size:.9rem;line-height:1.48;overflow-wrap:anywhere;margin-block:.85rem;color:#424951}
+.refs a{color:#99400c;text-underline-offset:.17em;font-weight:700}
+.refs p{margin:.7em 0}
+.refs summary{font-weight:700;cursor:pointer}
+#holePath:empty{display:none}
+#holePath{line-height:1.5}
+#results .metric strong,#width,#depth,.resultLine b,.stepPreview strong,#miniFeed,#miniRpm,.calcMode,.equation,.substitution,.sourceNote,.warning,.subline,.field,.stepTitle,.form,.stack,.card{min-width:0;overflow-wrap:anywhere}
+#results .metric strong{white-space:normal}
+#millInputs .field select,#drillInputs .field select{max-width:100%;text-overflow:ellipsis}
+.fullChoice{font-size:.9rem;line-height:1.4;margin-top:6px;color:#464e56;overflow-wrap:anywhere}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #2873ad;outline-offset:2px}
+@media(max-width:540px){
+ .form .field input,.form .field select,.inner .field select{font-size:1rem}
+ #millInputs .pair,#drillInputs .pair.cutting{display:grid;grid-template-columns:minmax(0,1fr)}
+ .strip button,#atlasBody .strip button,.visual p,.subline,.stepTitle small,.suggestions button,.hint{font-size:.875rem}
+ .strip{flex-wrap:wrap}
+ #atlasBody .strip:not(.modeSwitch) button{flex:1 1 40%}
+ #compactResults{max-width:calc(100% - 16px)}
+}
+@media(max-width:365px){
+ .resultLine,.equation>div:first-child{flex-wrap:wrap;gap:.4rem}
+ .nextRow{flex-wrap:wrap}
+ .recs,.recs.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+button:is([data-help],.zHelp){width:24px;height:24px;font-size:.875rem}
+button:is([data-help],.zHelp):after{inset:0}
+.metric>div span{min-width:0;white-space:normal}
+.visual.pickCard .photoButton img:is(.alu,.o,.nonferrous,.plastic){transform:none}
+#millInputs .fullChoice,#drillInputs .fullChoice,.inner .fullChoice{font-size:.875rem}
+.visual.pickCard .photoButton img.steel{transform:none}
+.zinline,.recTitle,.zlinks{flex-wrap:wrap}
+.zinline .textLink,.recTitle .textLink,.zlinks .textLink{flex-shrink:0;white-space:normal;max-width:100%}
+.zinline p{flex:1 1 15rem}
+.recTitle strong{flex:1 1 8rem}
+.pair:has(.fullChoice:not([hidden])){align-items:start}
