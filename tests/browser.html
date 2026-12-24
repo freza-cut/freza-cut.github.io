@@ -51,6 +51,14 @@ if(top===self){
       if(id==='atlas'){click('#atlasBody [data-item=diagram]');test('scheme');click('#atlasBody [data-item=pic]')}
      }
      if(id==='coating'){
+      input('.coatSearch input','xzqq');check(!$(sel).options.length&&$('#coatingBody .confirmCoat').hidden,'no match')
+      input('.coatSearch input','TiB2');check($(sel).value==='tib2','subscripts')
+      input('.coatSearch input','');input(sel,'alcrn','change')
+      check(!!$('#coatingBody .coatSource')&&$('#coatingBody .finishInfo p').textContent.length>20,'source and description')
+      click('#coatingBody .confirmCoat')
+      click('.stepTitle[data-page="2"]')
+      check($('#m-coat').value==='alcrn'&&!!$('#m-rated')&&$('#copy').disabled,'passport finish')
+      click('#reset');click('[data-open=coating]')
       for(const b of all('#coatingBody .coatMini'))click(b)
       for(const b of all('#coatingBody .slideArrow'))if(!b.disabled)click(b)
       input(sel,'bare','change');click('#coatingBody .confirmCoat');click('#reset')
@@ -86,6 +94,16 @@ if(top===self){
      input('#m-angle','-3');check($('#copy').disabled&&$('#rpm').textContent==='—','invalid angle')
     }
    }
+   click('#reset');input('#m-edge','room');click('.pickCard .grooveGuide summary')
+   check($('.pickCard .grooveGuide').open&&all('.pickCard .grooveRow').length===3,'U guide');test('U guide')
+   click('.stepTitle[data-page="2"]')
+   check($('#m-kind').value==='u'&&$('#m-z').value==='1'&&!!$('#m-rated')&&$('#copy').disabled,'U manual')
+   input('#m-rated','100');input('#m-charge','0,03');input('#m-ap','0,1')
+   check(!$('#copy').disabled,'U ready')
+   click('#reset');input('#m-group','wood');input('#m-mat','mdf');input('#m-edge','chips')
+   click('.stepTitle[data-page="2"]');check($('#m-kind').value==='vf'&&!$('#m-tip'),'V flute')
+   input('#chooseSeries','0');click('[data-k=seriesOK]');click('.stepTitle[data-page="3"]');input('#m-step','1')
+   check($('#vf').textContent.replace(/\s/g,'')==='2286'&&!$('#copy').disabled,'V flute ready');test('V guide')
    click('#reset');input('#m-group','wood');input('#m-mat','soft');input('#m-task','engrave')
    click('.stepTitle[data-page="2"]');input('#chooseSeries','0');click('[data-k=seriesOK]');click('.stepTitle[data-page="3"]')
    input('#m-depth','1,2');test('V');check(!$('#copy').disabled,'V ready')

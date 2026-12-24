@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { calc, defaults, materials, toolsFor, autoZ } from '../docs/v21/mill.mjs'
-import { coating, coats } from '../docs/v21/coats.mjs'
-import { recommended, recommendations, finishKeys, coatPhoto, substrate } from '../docs/v21/finishes.mjs'
+import {coatCatalog} from '../docs/v21/coat-data.mjs'
+import { coating, coats, purpose } from '../docs/v21/coats.mjs'
+import { recommended, recommendations, finishKeys, coatPhoto, matchFinishes, substrate } from '../docs/v21/finishes.mjs'
 import { atlas, photo, shapeKey } from '../docs/v21/atlas.mjs'
 import { toolTitle } from '../docs/v21/advice.mjs'
 
@@ -23,9 +24,31 @@ test('Every cutter shape has one distinct photo, stock and edge material',()=>{
  assert.match(images.photos.find(x=>x.id==='tct').page,/whitesiderouterbits.com\/products\/1270/)
  checkPhotos(Object.keys(atlas).map(photo))
 })
-test('All actual coatings including bare use real distinct images and match the selector',()=>{
+test('Every finish has an explanation and source, all original photos are distinct',()=>{
  assert.deepEqual([...finishKeys].sort(),Object.keys(coats).sort())
- const real=finishKeys.filter(k=>!['other','unknown'].includes(k))
+ const real=finishKeys.filter(coatPhoto)
+ assert.deepEqual(finishKeys.filter(k=>!['other','unknown'].includes(k)).sort(),Object.keys(coatCatalog).sort())
+ assert.equal(new Set(Object.values(coats)).size,finishKeys.length)
+ assert.ok(Object.keys(coatCatalog).length>=51)
+ assert.equal(matchFinishes('tiB2')[0],'tib2')
+ assert.equal(matchFinishes('TA-C')[0],'tac')
+ assert.deepEqual(matchFinishes('qzqzyz'),[])
+ assert.ok(matchFinishes('Mugen').includes('mgplus'))
+ for(const [k,row] of Object.entries(coatCatalog)){
+  assert.equal(coats[k],row.name)
+  assert.ok(matchFinishes(row.name).includes(k))
+  assert.ok(row.examples&&row.code&&row.source&&purpose[k]===row.purpose&&row.purpose.length>24&&row.purpose.length<250,k)
+  assert.equal(new URL(row.url).protocol,'https:')
+  if(row.manual){
+   assert.equal(coatPhoto(k),'')
+   const job={...defaults(),coat:k,seriesOK:true}
+   const r=calc(job,24000)
+   assert.ok(r.invalid||r.issues.length,k+' reused automatic data')
+   const own=calc({...job,mode:'own',units:'rpm',rated:'12000',charge:'400',ap:'.1'},24000)
+   assert.deepEqual(own.issues,[],k)
+   assert.equal(own.vf,400)
+  }
+ }
  assert.deepEqual(real.slice().sort(),Object.keys(images.coats).sort())
  checkPhotos(real.map(coatPhoto))
  for(const k of ['other','unknown'])assert.equal(coatPhoto(k),'')
@@ -47,9 +70,10 @@ test('Every material shows relevant coating choices and unique tool names at eit
     assert.equal(new Set(rec).size,rec.length)
     assert.equal((recommendations(s).match(/data-finish/g)||[]).length,rec.length)
     for(const coat of rec){
-     assert.ok(coats[coat]&&coatPhoto(coat))
+     assert.ok(coats[coat]&&(coatPhoto(coat)||coatCatalog[coat]?.manual&&coatCatalog[coat].code))
      const selected={...s,coat}
-     if(!calc(selected,24000).invalid)assert.equal(coating(selected).warning,'',JSON.stringify(selected))
+     if(coatCatalog[coat]?.manual)assert.ok(coating(selected).warning)
+     else if(!calc(selected,24000).invalid)assert.equal(coating(selected).warning,'',JSON.stringify(selected))
     }
    }
   }

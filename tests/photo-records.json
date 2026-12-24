@@ -42,6 +42,18 @@
       "src": "57329 Metric Solid Carbide CNC Spiral 'O' Single Flute, Plastic Cutting 12mm Dia x 38mm x 12mm Shank x 76mm Long Up-Cut Router Bit (https://www.amanatool.com/57329-metric-solid-carbide-cnc-spiral-o-single-flute-plastic-cutting-12-dia-x-38-x-12-shank-x-76mm-long-up-cut-router-bit.html)"
     },
     {
+      "id": "vf",
+      "src": "LMT Onsrud 61-280 · цельнотвердосплавная однозубая фреза с прямой V-канавкой (Z1)",
+      "page": "https://onsrud.com/Products/61280.asp",
+      "url": "https://onsrud.com/images/61-280%20Series%2061-200.jpg"
+    },
+    {
+      "id": "u",
+      "src": "Kortools DuraEdge3 Alu · твердосплавная фреза с U-канавками для алюминия, Z3, покрытие DLC",
+      "page": "https://www.kortools.pl/3-flute-dlc-coated-carbide-end-mill-duraedge3-alu",
+      "url": "https://www.kortools.pl/environment/cache/images/productGfx_1997_0_0/Frez-3-Ostrzowy-z-Weglika-Spiekanego-z-Powloka-DLC-DuraEdge3-Alu.jpg"
+    },
+    {
       "id": "ball",
       "url": "https://www.haastooling.com/content/dam/haas-tooling/ecommerce/products/03/0595/image/03-0595.jpg/_jcr_content/renditions/original./03-0595.jpg",
       "src": "Ball Nose End Mills | Haas Tooling (https://www.haastooling.com/c/ball-end-mills)"

@@ -278,7 +278,7 @@ test('All sample photos and properties have private reference records',()=>{
   assert.ok(p.diff&&p.cut&&photos[p.vs]&&p.vs!==id,id)
  }
  for(const [t,url] of refs.materials)assert.ok(t&&/^https?:/.test(url))
- assert.equal(Object.keys(atlas).length,14)
+ assert.equal(Object.keys(atlas).length,16)
  for(const key of Object.keys(atlas))assert.ok(!/undefined|NaN/.test(illustration(key)))
 })
 test('Mode, coating and operation determine which source applies',()=>{
@@ -374,7 +374,7 @@ test('Reference links are isolated in sources.mjs, illustrations and photos are 
  for(const key of ['naco','dlc','tac','zrn','altin','tialsin'])assert.ok(readFileSync('docs/v21/cuts/'+key+'.webp').length>5000)
 })
 test('Specific O-flute profiles by coating and diameter',()=>{
- for(const kind of ['down','alu']){
+ for(const kind of ['down','o']){
   const job={...defaults(),seriesOK:true,d:'4.7625',coat:'zrn',kind,z:'1',cool:'mql'}
   near(ok(job).vf,1397)
   near(ok(job).n,18000)

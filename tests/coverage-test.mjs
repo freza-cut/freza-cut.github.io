@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {defaults,calc,toolsFor,materials,autoZ,machines} from '../docs/v21/mill.mjs'
+import {defaults,calc,toolsFor,materials,autoZ,machines,priorities} from '../docs/v21/mill.mjs'
 import {jobList,setTask,presets,confirmation,special} from '../docs/v21/jobs.mjs'
 import {recommended,recommendations} from '../docs/v21/finishes.mjs'
 import {atlas,shapeKey} from '../docs/v21/atlas.mjs'
@@ -18,7 +18,7 @@ test('Every guide shape is recommended on a reachable job, with valid manual cal
  let total=0
  for(const [g,[,list]] of Object.entries(materials))for(const mat of Object.keys(list)){
   for(const key of Object.keys(jobList({group:g,mat}))){
-   for(const edge of key==='slot'&&g==='wood'?['top','both','none']:['none']){
+   for(const edge of Object.keys(priorities(job(g,mat,key)))){
     const s=job(g,mat,key)
     s.edge=edge==='none'?s.edge:edge
     s.kind=toolsFor(s)[0];s.z=autoZ(s)
@@ -96,4 +96,65 @@ test('V full angle, flat tip, over-width, presets, ball step and straight routin
  assert.ok(run(straight,{d:'3',seriesOK:true}).invalid)
  near(run(straight,{d:'3.175',seriesOK:true,step:'1'}).vf,2794)
  assert.ok(run(job('wood','mdf','plane'),{mode:'own',units:'rpm',rated:'8000',charge:'600',ap:'.3',ae:'2'}).invalid)
+})
+
+test('Stock eligibility of O/U/V is independent of a conical engraving task',()=>{
+ const permitted={
+  o:'d16 alu wrought pc acrylic extruded pvc pom pa pe pp abs acp',
+  u:'d16 alu wrought copper',
+  vf:'hard dense ply mdf ldsp acrylic extruded pvc'
+ }
+ for(const [group,[,mats]] of Object.entries(materials))for(const mat in mats){
+  for(const task of ['slot','side']){
+   const s=job(group,mat,task),list=toolsFor(s)
+   assert.ok(!list.includes('v'))
+   for(const [kind,values] of Object.entries(permitted)){
+    const valid=values.split(' ').includes(mat)
+    assert.equal(list.includes(kind),valid,[task,mat,kind].join('/'))
+    if(!valid)assert.ok(run(s,{mode:'own',kind,z:'1',units:'rpm',rated:'12000',charge:'400',ap:'.3',ae:'.2'}).invalid)
+   }
+  }
+ }
+ assert.deepEqual(toolsFor(job('plastic','acp','slot')),['o'])
+ for(const mat of ['brass','bronze']){
+  const s=job('nonferrous',mat,'slot')
+  assert.deepEqual(toolsFor(s),['nonferrous','straight'])
+  assert.ok(run(s,{kind:'straight',z:'2'}).invalid)
+ }
+ for(const mat of ['soft','hard','dense','osb'])assert.ok(!toolsFor(job('wood',mat,'slot')).includes('tct'))
+ assert.ok(!toolsFor(job('carbon','phenolic','slot')).includes('compression'))
+ assert.ok(toolsFor(job('carbon','fr4','slot')).includes('down'))
+ assert.ok(!toolsFor(job('wood','hpl','slot')).includes('rough'))
+ assert.deepEqual(toolsFor(job('wood','mdf','engrave')),['v'])
+})
+test('U uses passport data. An O-series feed cannot be inherited by another geometry',()=>{
+ const u={...job('nonferrous','d16','slot'),kind:'u',d:'3.175',z:'1',seriesOK:true,coat:'zrn',cool:'mql'}
+ assert.ok(run(u).invalid)
+ assert.equal(run(u,{kind:'o'}).ref.id,'zrn')
+ assert.notEqual(run(u,{kind:'alu'}).ref?.id,'zrn')
+ assert.equal(presets(u).length,0)
+ const manual={...u,mode:'own',coat:'dlc',units:'vc',rated:'100',charge:'.03',ap:'.5'}
+ for(const z of ['1','2','3']){
+  const r=run(manual,{z})
+  assert.deepEqual(r.issues,[])
+  near(r.vf,r.n*Number(z)*.03)
+ }
+ assert.ok(run(manual,{z:'4'}).invalid)
+})
+test('Flat-ended V flute uses a specific single-tooth row, never the engraver width',()=>{
+ for(const mat of ['hard','dense','ldsp','mdf']){
+  const s={...job('wood',mat,'slot'),kind:'vf',z:'1',step:'1',depth:'4',d:'6,35',coat:'bare',seriesOK:true}
+  const r=run(s)
+  assert.deepEqual(r.issues,[])
+  assert.equal(r.ref.id,'shopbot')
+  assert.equal(r.n,18000)
+  near(r.vf,mat==='ldsp'?2743.2:2286)
+  near(r.ae,6.35)
+  assert.ok(!r.groove)
+  assert.equal(run(s,{depth:'22.225'}).issues.length,0)
+  for(const fields of [{depth:'22.226'},{seriesOK:false},{d:'6'},{z:'2'},{coat:'dlc'},{mat:'soft'},{task:'side',cut:'side'},{step:'6.36'}])assert.ok(run(s,fields).invalid)
+  assert.ok(run(s,{step:''}).issues.length)
+ }
+ const mdf=job('wood','mdf','groove')
+ assert.ok(!presets(mdf).some(v=>v.z==='1'))
 })
