@@ -58,19 +58,21 @@ for(const [i,machine] of Object.keys(machines).entries()){
  close(slotCap({...wood,machine},6),[3,4.5,6,6][i])
  close(slotCap({...defaults(),machine},6),[.3,1.2,1.8,1.8][i])
  for(const c of [w,p]){
-  close(c.n,c===w&&i>=2?19000:18000)
+  close(c.n,i<2?18000:c===w?19000:20000)
   close(c.passes,[2,2,1,1][i])
   close(c.dz*c.passes,6)
  }
  close(w.fz,i>=2?2400/19000/2:.079)
- close(p.fz,.1016)
+ close(p.fz,i<2?145*25.4/18000:55*60/20000)
  close(w.vf,i>=2?2400:2844)
- close(p.vf,1828.8)
+ close(p.vf,i<2?3683:3300)
 }
 const two=calc({...pc,kind:'plastic',z:'2'},24000)
-close(two.n,20000)
-close(two.fz,.09)
-close(two.vf,3600)
+// Z2 between 3/16 and 1/4 inch rows, 120 and 130 IPM.
+const twoFeed=25.4*(120+(6-4.7625)/(6.35-4.7625)*10)
+close(two.n,18000)
+close(two.fz,twoFeed/36000)
+close(two.vf,twoFeed)
 const rough=baseline({...defaults(),kind:'rough'},6,2,false)
 close(rough.vc,182*.8)
 const roughWood=baseline({...wood,kind:'rough'},6,4,false)

@@ -68,7 +68,9 @@ test('Retired trial data cannot be used for other cutting tools',()=>{
   assert.equal(c.profile.type,'estimate')
   assert.equal(c.ref.estimate,true)
   assert.equal(c.n,18000)
-  assert.ok(Math.abs(c.vf-({'3':630,'2.5':585,'3.175':661.5}[d]))<1e-8)
+  const ipm=d==='2.5'?55+(2.5-2.38125)/(3-2.38125)*15:70
+  assert.ok(Math.abs(c.vf-ipm*25.4)<1e-8)
+  assert.equal(c.profile.speedRef,'o-spiral')
   if(coat==='zrn')assert.match(c.issues.join(' '),/покрытие/)
  }
 })

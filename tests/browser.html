@@ -76,6 +76,21 @@ if(top===self){
    input('#m-d','6');input('#m-z','2')
    check($('#resultMeta').innerText.includes('2 зуба'),'two teeth')
    click('#reset')
+   input('#m-group','plastic');input('#m-mat','pvc')
+   click('.stepTitle[data-page="2"]')
+   for(const [dmm,expected] of [['5,99',12017],['6',12000],['6,01',11980]]){
+    input('#m-d',dmm)
+    check(speed()===expected&&idleLimit(),'PVC '+dmm)
+    test('PVC '+dmm)
+   }
+   click('#reset');input('#m-group','plastic')
+   click('.stepTitle[data-page="2"]');input('#m-d','6')
+   const feedValue=()=>Number($('#vf').textContent.replace(/\s/g,'').replace(',','.'))
+   check(speed()===18000&&feedValue()===3683&&idleLimit(),'PC light')
+   input('#m-d','3')
+   click('.stepTitle[data-page="1"]');input('#m-machine','heavy')
+   check(speed()===24000&&feedValue()===2016&&!$('#atLimit').hidden,'PC limited')
+   test('PC and feed limit')
    for(const [group,mat] of [['plastic','pc'],['wood','ply']]){
     click('#reset');input('#m-group',group);input('#m-mat',mat)
     click('.stepTitle[data-page="2"]');input('#m-d','6')

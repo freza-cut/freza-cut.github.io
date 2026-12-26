@@ -46,13 +46,14 @@ test('All available operations and legal tools produce finite automatic figures 
  console.log({rows,automatic:n,materials:stock.size,tools:kinds.size,operations:ops.size})
 })
 test('6 mm sheet, PC O Z1 and plywood Z2, table zero and three independent speed limits',()=>{
- for(const [group,mat,kind,z,cool,fz] of [['plastic','pc','o','1','air',.1016],['wood','ply','up','2','vac',.079]]){
+ for(const [group,mat,kind,z,cool,fz] of [['plastic','pc','o','1','air',145*25.4/18000],['wood','ply','up','2','vac',.079]]){
   const q={...defaults(),group,mat,kind,z,cool,d:'6',depth:'6'}
   for(const [machine,cap,passes] of [['light',3,2],['medium',4.5,2],['heavy',6,1]]){
    const c=calc({...q,machine},24000)
    assert.deepEqual(c.issues,[])
-   const firm=machine==='heavy'&&group==='wood'
-   assert.equal(c.n,firm?19000:18000);near(c.fz,firm?2400/19000/2:fz)
+   const firm=machine==='heavy'
+   const [rpm,chip]=group==='wood'?[19000,2400/19000/2]:[20000,55*60/20000]
+   assert.equal(c.n,firm?rpm:18000);near(c.fz,firm?chip:fz)
    assert.equal(c.passes,passes);near(c.dz,6/passes);near(c.ceiling,cap)
    assert.equal(c.plan.end,0);assert.ok(c.ref.estimate)
   }
