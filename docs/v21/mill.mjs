@@ -155,7 +155,9 @@ function table(s,d,z,side){
 function auto(s,d,z,side){
  const strict=!!s.catalog
  if(s.group==='steel'&&s.machine!=='rigid')return {error:'Для стали выберите подходящий обрабатывающий центр.'}
- const row=table(s,d,z,side)
+ // Plastic estimates use one continuous family, even at exact chart diameters.
+ // A deliberately selected catalogue article still requires an exact match.
+ const row=s.group==='plastic'&&!strict?null:table(s,d,z,side)
  const compatible=row&&!row.error&&(
   row.type==='rigid'?s.coat===(s.group==='steel'?'mg':'bare'):
   row.series?s.coat==='naco':

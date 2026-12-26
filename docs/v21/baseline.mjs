@@ -1,3 +1,4 @@
+import {plasticBase,isSoft} from './plastic-speed.mjs'
 import {metalSpeed} from './metal-speed.mjs'
 // Family estimates, NOT manufacturer rows. See tests/baselines.md for references,
 // assumptions and scope. All lengths in mm, feeds in mm/min, vc in m/min.
@@ -58,7 +59,7 @@ function byGroup(s,d,z,side){
  if(g==='carbon')return laminate(s,d,z,side)
  if(g==='nonferrous')return {basis:side?'contour':'router',ae:side?.2*d:d,
   notice:'Твердосплавная фреза. Убедитесь, что стружка уходит и не налипает.'}
- const group=g==='plastic'?(['pc','pe','pp','pa'].includes(m)?'pliable':'solid'):
+ const group=g==='plastic'?(isSoft(m)?'pliable':'solid'):
   m==='mdf'||m==='soft'?m:'hard'
  const [vc,...microns]=portal[group]
  const fz=interpolate(d,diam,microns)/1000
@@ -70,25 +71,7 @@ function byGroup(s,d,z,side){
    notice:panel?'Режим для древесных плит. На обрезке проверьте, нет ли сколов покрытия.':
     k==='tct'?'Для ножей 1+1 считайте рабочие кромки на одной высоте.':'Острая твердосплавная кромка. Проверьте выход стружки.'}
  }
- if(g==='plastic'){
-  if(m==='acp'){
-   const ref=lower(d,[3,4,6]),i=[3,4,6].indexOf(ref)
-   return {...fromRow(ref,d,[25000,25000,23000][i],[35,50,65][i]*60,1),basis:'acp',
-    notice:'Панель с полиэтиленом внутри. Проверьте оба слоя алюминия.'}
-  }
-  if(['pe','pa'].includes(m)&&k==='o'&&d>=.4&&d<=3.175){
-   const ds=[.4,.6,.8,1,1.2,1.6,2,2.4,3,3.175]
-   const ref=lower(d,ds),i=ds.indexOf(ref)
-   return {...fromRow(ref,d,[24000,24000,24000,24000,24000,19900,15900,13300,10600,10000][i],
-    [100,140,190,240,340,500,560,530,480,500][i],1),basis:'pe',
-    notice:'Для острой однозубой фрезы. Проверьте, что стружка не наматывается.'}
-  }
-  const single=k==='o'||k==='down'&&z===1
-  const poly=m==='pc'&&k==='o'&&d>=6
-  return {n:Math.min(single?18000:20000,rpm(vc,d)),fz:poly?.004*25.4:fz,
-   basis:poly?'pc':'polymer',notice:poly?'O-фреза по поликарбонату. Стружка должна свободно выходить вверх.':
-    'Не давайте стружке снова попасть под фрезу. При оплавлении проверьте обдув и остроту.'}
- }
+ if(g==='plastic')return plasticBase(s,d,z,vc,fz)
 
 }
 function laminate(s,d,z,side){
@@ -171,7 +154,7 @@ export function baseline(s,d,z,side){
  // Range markers flag extrapolation without changing any machine limit.
  const [lo,hi]=k==='face'?[12,100]:k==='v'?[.5,30]:g==='steel'?[.3,side&&z>=4?20:12]:
   s.mat==='fr4'?[.5,3.175]:s.mat==='acp'?[3,6]:g==='carbon'?[3,12.7]:
-  row.basis==='pe'?[.4,3.175]:[1,12.7]
+  g==='plastic'?[1,12]:[1,12.7]
  result.outside=d<lo||d>hi||k==='v'&&result.n<3000
  if(k==='down'&&['plastic','nonferrous'].includes(g))result.notice+=' Стружка должна свободно выходить вниз.'
  return g==='nonferrous'?metalSpeed(s,d,z,side,result):result

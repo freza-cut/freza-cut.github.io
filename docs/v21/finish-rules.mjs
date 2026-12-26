@@ -137,8 +137,9 @@ function select(s){
     else check('dlc',polymerNote)
     check('naco',polymerNote)
    }
-   if(k==='v'&&[15,30,45].includes(angle))check('naco','Для гравёра по пластику с выбранным углом.')
-   if(ball&&z===2)check('zrn',polymerNote)
+   if(k==='v'&&z===1&&[15,30,45,120].includes(angle))check('naco','Для гравёра по пластику с выбранным углом.')
+   if(ball&&[2,3,4].includes(z))check('zrn',polymerNote)
+   if(k==='plastic'&&[2,3].includes(z))check('naco','Только для фрезы с полированными O-канавками по пластику.')
    if(k==='plastic'&&z===3){
     if(pmma||['pp','pom','pa','pvc','abs'].includes(m))option('dlcsh','Для трёхзубой фрезы. При резке капролона сверьте его марку.')
     if(d>=1&&d<=12)check('dlciguss',polymerNote)
